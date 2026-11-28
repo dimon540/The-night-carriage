@@ -77,3 +77,41 @@
 .scare-clock b{position:absolute;left:30%;top:67%;width:40%;height:5%;border-bottom:7px solid #050505;border-radius:50%}
 .scare-caption{font:bold clamp(12px,2vw,19px) 'Courier New',monospace;letter-spacing:.3em;color:#e1c18a;text-shadow:0 2px 12px #000}
 @keyframes scareJolt{0%{transform:translate(0)}15%{transform:translate(-10px,5px)}30%{transform:translate(8px,-4px)}45%{transform:translate(-6px,-2px)}60%{transform:translate(4px,3px)}100%{transform:translate(0)}}
+
+
+/* A quieter, living title screen: distant storm, breathing locomotive light. */
+.menu-atmosphere:after{content:"";position:absolute;inset:-15%;background:radial-gradient(ellipse at 72% 54%,#d0a36a22,transparent 22%),linear-gradient(110deg,transparent 40%,#b4c4cb0b 58%,transparent 72%);animation:stormBreath 8s ease-in-out infinite alternate}
+.menu-window:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 50%,#d6e0e322 72%,transparent 88%);transform:translateX(-80%);animation:windowPass 11s linear infinite}
+.menu-train{animation:trainDrift 7s ease-in-out infinite,trainApproach 18s ease-in-out infinite}
+.menu-platform-line{animation:signalPulse 4.7s ease-in-out infinite}
+.menu-art-caption{animation:captionFlicker 9s steps(1,end) infinite}
+.menu-copy h1{text-shadow:0 4px 25px #000,0 0 50px #d0a36a22;animation:titleBreath 7s ease-in-out infinite}
+.menu-kicker i{box-shadow:0 0 12px #d9ad69;animation:signalPulse 2.8s infinite}
+@keyframes stormBreath{from{opacity:.35;transform:translateX(-1%)}to{opacity:.9;transform:translateX(1%)}}
+@keyframes windowPass{0%{transform:translateX(-100%);opacity:0}12%{opacity:.6}55%{opacity:.15}100%{transform:translateX(110%);opacity:0}}
+@keyframes trainApproach{0%,100%{filter:drop-shadow(0 24px 35px #000c) brightness(.82)}50%{filter:drop-shadow(0 24px 45px #000) brightness(1.08)}}
+@keyframes signalPulse{0%,86%,100%{opacity:.45}89%{opacity:1}91%{opacity:.2}94%{opacity:.9}}
+@keyframes captionFlicker{0%,48%,52%,100%{opacity:1}49%,51%{opacity:.15}}
+@keyframes titleBreath{0%,100%{opacity:.94}50%{opacity:1}}
+.cinematic{position:absolute;z-index:30;inset:0;display:none;overflow:hidden;background:#030507;color:#d9d0bd}
+.cinematic.active{display:block;animation:cinemaFadeIn 1.2s ease both}
+.cinema-shot{position:absolute;inset:-5%;opacity:0;transition:opacity 2.2s ease;transform:scale(1.04)}
+.cinematic.phase-1 .station,.cinematic.phase-2 .carriage,.cinematic.phase-3 .cinema-shadow{opacity:1}
+.station{background:linear-gradient(0deg,#030507 0%,transparent 42%),radial-gradient(ellipse at 51% 68%,#a18b6b22,transparent 28%),linear-gradient(90deg,#05080b,#10191e 50%,#05080b)}
+.station:before{content:"";position:absolute;left:8%;right:8%;bottom:22%;height:1px;background:#b7a17b55;box-shadow:0 0 18px #d5b47b55}
+.station:after{content:"";position:absolute;left:43%;bottom:22%;width:34%;height:43%;background:linear-gradient(90deg,#10171b,#20292c 48%,#080c10);clip-path:polygon(8% 20%,80% 0,100% 100%,0 100%);box-shadow:0 0 50px #c49a5c22}
+.carriage{background:radial-gradient(ellipse at 50% 52%,#65513722,transparent 38%),linear-gradient(90deg,#090b0c 0%,#25221b 48%,#090b0c 100%)}
+.carriage:before{content:"";position:absolute;left:10%;right:10%;top:10%;bottom:10%;border-left:2px solid #a17f4d33;border-right:2px solid #a17f4d33;background:repeating-linear-gradient(90deg,transparent 0 15%,#b89b6810 15.2% 15.5%),linear-gradient(0deg,#0008,transparent 45%,#0008)}
+.cinema-shadow{background:radial-gradient(ellipse at 50% 54%,transparent 0 13%,#020304 14% 100%)}
+.cinema-shadow:before{content:"";position:absolute;left:calc(50% - 42px);top:23%;width:84px;height:53%;background:linear-gradient(#050607,#111314 28%,#08090a);clip-path:polygon(35% 0,66% 0,78% 16%,100% 100%,0 100%,22% 16%);filter:blur(1px);box-shadow:0 0 30px #000}
+.cinema-shadow:after{content:"";position:absolute;left:calc(50% - 10px);top:27%;width:20px;height:20px;border-radius:50%;background:#c49a5c;box-shadow:0 0 18px 8px #c49a5c55}
+.cinema-grain{position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:radial-gradient(#fff 0.5px,transparent .8px);background-size:4px 4px}
+.cinema-letterbox{position:absolute;left:0;right:0;height:8vh;background:#000;z-index:2}.cinema-letterbox.top{top:0}.cinema-letterbox.bottom{bottom:0}
+.cinema-meta{position:absolute;z-index:3;top:12%;left:7%;font-size:9px;letter-spacing:.22em;color:#93846a}
+.cinema-copy{position:absolute;z-index:3;left:10%;right:10%;bottom:17%;text-align:center;text-shadow:0 2px 12px #000}
+.cinema-overline{font-size:8px;letter-spacing:.3em;color:#a78b5c}
+.cinema-copy p{font:italic clamp(17px,2.4vw,27px)/1.6 Georgia,serif;letter-spacing:.04em;color:#e0d6c4;min-height:2.5em}
+.cinema-skip{position:absolute;z-index:4;right:6%;bottom:11%;border:1px solid #8d754e66;background:#080a0c99;color:#b7a27c;padding:10px 14px;font:9px 'Courier New',monospace;letter-spacing:.16em;cursor:pointer}
+.cinema-skip:hover{background:#211b13;color:#ead4aa}
+@keyframes cinemaFadeIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.menu-train,.menu-window:after,.menu-atmosphere:after,.menu-copy h1{animation:none}}

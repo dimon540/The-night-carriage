@@ -181,7 +181,7 @@ export function buildTrain(scene){
  const snowCount=2300,positions=new Float32Array(snowCount*3);
  for(let i=0;i<snowCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*22-5;positions[i*3+2]=(Math.random()-.5)*75;}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
- const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.105,transparent:true,opacity:.88,sizeAttenuation:true}));scene.add(snow);
+ const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.105,transparent:true,opacity:.88,sizeAttenuation:true}));outsideWorld.add(snow);
  const outside=new THREE.Mesh(new THREE.BoxGeometry(100,45,100),new THREE.MeshBasicMaterial({color:0x080f18,side:THREE.BackSide}));outside.position.y=8;scene.add(outside);
 
  // The Conductor: an unnaturally tall railway inspector in a weather-beaten greatcoat.

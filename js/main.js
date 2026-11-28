@@ -11,6 +11,9 @@ const resumeButton=document.querySelector('#resume');
 const crosshair=document.querySelector('#crosshair');
 const prompt=document.querySelector('#prompt');
 const scareOverlay=document.querySelector('#scare-overlay');
+const cinematic=document.querySelector('#cinematic');
+const cinemaLine=document.querySelector('#cinema-line');
+const cinemaSkip=document.querySelector('#cinema-skip');
 const clock=document.querySelector('#clock');
 const objective=document.querySelector('#objective');
 const scene=new THREE.Scene();
@@ -76,11 +79,42 @@ function setPaused(value){
  audio.setPaused(value);
  if(value&&document.pointerLockElement)document.exitPointerLock();
 }
-function begin(){
- intro.classList.add('hidden');crosshair.style.display='block';active=true;audio.start();story.say('Вы просыпаетесь на полустанке. За окном — снег и чёрные деревья. Часы показывают 04:17.',7);
+let openingTimers=[];
+let openingFinished=false;
+function finishOpening(){
+ if(openingFinished)return;openingFinished=true;
+ openingTimers.forEach(clearTimeout);openingTimers=[];
+ cinematic.classList.remove('active','phase-1','phase-2','phase-3');
+ cinematic.setAttribute('aria-hidden','true');
+ crosshair.style.display='block';active=true;
+ story.say('Вы просыпаетесь на полустанке. За окном — снег и чёрные деревья. Часы показывают 04:17.',7);
  renderer.domElement.requestPointerLock?.();
 }
+function runOpeningCinematic(){
+ cinematic.classList.add('active','phase-1');cinematic.setAttribute('aria-hidden','false');
+ const beats=[
+  [300,'В расписании этой станции не было.'],
+  [3600,'Но поезд остановился. И двери открылись сами.'],
+  [7200,'В вагоне пахло мокрой шерстью, железом и чужим табаком.'],
+  [10800,'Из темноты донёсся щелчок компостера.'],
+  [13700,'Кто-то уже знал, что вы проснулись.']
+ ];
+ beats.forEach(([delay,line],index)=>openingTimers.push(setTimeout(()=>{
+  cinemaLine.textContent=line;
+  cinematic.classList.remove('phase-1','phase-2','phase-3');
+  cinematic.classList.add(index<2?'phase-1':index<4?'phase-2':'phase-3');
+  if(index===1)audio.carriageCreak();
+  if(index===3){audio.distantKnock();setTimeout(()=>audio.composterClick(),420);}
+ },delay)));
+ openingTimers.push(setTimeout(finishOpening,16900));
+}
+function begin(){
+ if(active||cinematic.classList.contains('active'))return;
+ intro.classList.add('hidden');audio.start();
+ runOpeningCinematic();
+}
 startButton.addEventListener('click',begin);
+cinemaSkip.addEventListener('click',finishOpening);
 resumeButton.addEventListener('click',()=>{setPaused(false);renderer.domElement.requestPointerLock?.()});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&active&&intro.classList.contains('hidden'))setPaused(true)});
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0021;player.pitch=clamp(player.pitch-e.movementY*.0018,-.72,.72)});
@@ -173,7 +207,7 @@ function animate(now){
   camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch+Math.sin(elapsed*2.7)*.003;
 
   const p=snow.geometry.attributes.position;
-  for(let i=0;i<p.count;i++){let z=p.getZ(i)-dt*(act===4?0:10);if(z< -40)z+=75;p.setZ(i,z);if(act!==4)p.setX(i,p.getX(i)+Math.sin(elapsed*.7+i)*dt*.28)}
+  for(let i=0;i<p.count;i++){let z=p.getZ(i)-dt*(act===4?0:1.5);if(z< -40)z+=75;p.setZ(i,z);if(act!==4)p.setX(i,p.getX(i)+Math.sin(elapsed*.7+i)*dt*.12)}
   p.needsUpdate=true;
   if(act!==4&&!finale){outsideWorld.position.z-=dt*8.5;if(outsideWorld.position.z< -40)outsideWorld.position.z+=80;}
   if(act===4){outsideWorld.position.z=0;}
