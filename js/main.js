@@ -33,7 +33,7 @@ const audio=new AudioEngine();
 const keys=new Set();
 const player={x:0,z:-16.8,yaw:0,pitch:0,velocity: new THREE.Vector3(),height:1.62};
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0;
-const bounds={x:2.05,minZ:-18.1,maxZ:18.15};
+const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 function nearestAction(){
@@ -45,7 +45,7 @@ function nearestAction(){
 }
 function interact(){
  if(hiding){hiding=false;player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
- if(Math.abs(player.z-1.8)<1.7&&player.x>1.15){if(tickets>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');return;}if(!conductorUnlocked){story.say('Дверь купе проводника заперта. На табличке выцарапано: «Три прокола».');return;}}
+ if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');return;}if(!conductorUnlocked){story.say('Дверь купе проводника заперта. На табличке выцарапано: «Три прокола».');return;}}
  if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь. Контролёр — это борьба вашего сердца за ещё один удар.',16);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';audio.heartbeat();
   car.visible=false;conductor.visible=false;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,3,18);ambient.intensity=1.4;moon.intensity=.15;
   const white=new THREE.MeshStandardMaterial({color:0xe6e4dc,roughness:.9}),steel=new THREE.MeshStandardMaterial({color:0x9ca3a6,metalness:.7,roughness:.4}),screen=new THREE.MeshBasicMaterial({color:0x06120e});
