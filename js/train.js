@@ -91,5 +91,22 @@ export function buildTrain(scene){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
  const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.085,transparent:true,opacity:.78,sizeAttenuation:true}));scene.add(snow);
  const outside=new THREE.Mesh(new THREE.BoxGeometry(100,45,100),new THREE.MeshBasicMaterial({color:0x080f18,side:THREE.BackSide}));outside.position.y=8;scene.add(outside);
- return {car,snow,materials:mats};
+
+ // Readable story props are canvas-painted, never loaded from image files.
+ const noteTex=canvasTexture((c,w,h)=>{c.fillStyle='#c6b58f';c.fillRect(0,0,w,h);c.fillStyle='#473c2d';c.font='bold 17px monospace';c.fillText('НЕ ВЫХОДИ',18,42);c.fillText('В КОРИДОР',18,65);c.font='12px monospace';c.fillText('когда услышишь',18,102);c.fillText('щелчок компостера.',18,122);c.fillText('Ложись и не дыши.',18,162);for(let i=0;i<18;i++)c.fillRect(18,185+i*2,120+Math.random()*70,1)});
+ const ticketTex=canvasTexture((c,w,h)=>{c.fillStyle='#c8b98e';c.fillRect(0,0,w,h);c.strokeStyle='#65563b';c.lineWidth=5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#403727';c.textAlign='center';c.font='bold 20px monospace';c.fillText('БИЛЕТ',w/2,48);c.font='13px monospace';c.fillText('04:17  /  НОЧЬ',w/2,82);c.fillText('БЕЗ ОБРАТНОГО ПУТИ',w/2,120);c.setLineDash([4,4]);c.beginPath();c.moveTo(14,145);c.lineTo(w-14,145);c.stroke()});
+ const props=[];
+ const makeProp=(texture,x,y,z,kind,label)=>{
+  const mat=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(kind==='note'?0.42:0.48,kind==='note'?0.58:0.25),mat);
+  mesh.position.set(x,y,z);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=kind==='note'?-.12:0;car.add(mesh);
+  mesh.userData={kind,label,active:true};props.push(mesh);return mesh;
+ };
+ makeProp(noteTex,-1.25,.92,-13.5,'note','Старая записка');
+ makeProp(ticketTex,0,.04,-9.3,'ticket','Обрывок билета');
+ makeProp(ticketTex,0,.04,-2.5,'ticket','Потёртый билет');
+ makeProp(ticketTex,0,.04,5.2,'ticket','Билет без даты');
+ const hideSpots=[{x:-1.25,z:-13.5,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
+ return {car,snow,materials:mats,props,hideSpots};
+
 }

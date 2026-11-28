@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {buildTrain} from './train.js';
+import {Story} from './story.js';
 
 const viewport=document.querySelector('#viewport');
 const intro=document.querySelector('#intro');
@@ -24,12 +25,30 @@ renderer.toneMappingExposure=.8;
 viewport.appendChild(renderer.domElement);
 const ambient=new THREE.AmbientLight(0x89909b,.23);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
-const {car,snow}=buildTrain(scene);
+const {car,snow,props,hideSpots}=buildTrain(scene);
+const story=new Story(document.querySelector('#dialogue'),objective);
 
 const keys=new Set();
 const player={x:0,z:-16.8,yaw:0,pitch:0,velocity: new THREE.Vector3(),height:1.62};
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0;
 const bounds={x:2.05,minZ:-18.1,maxZ:18.15};
+const raycaster=new THREE.Raycaster();
+let hiding=false,crouched=false,dialogueUntil=0;
+function nearestAction(){
+ if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
+ let best=null,bestD=2.15;
+ for(const p of props){if(!p.userData.active)continue;const d=camera.position.distanceTo(p.getWorldPosition(new THREE.Vector3()));if(d<bestD){bestD=d;best={label:'E — '+p.userData.label.toUpperCase(),type:'prop',object:p}}}
+ for(const h of hideSpots){const d=Math.hypot(player.x-h.x,player.z-h.z);if(d<1.25&&d<bestD){bestD=d;best={label:'E — СПРЯТАТЬСЯ ('+h.label.toUpperCase()+')',type:'hide',spot:h}}}
+ return best;
+}
+function interact(){
+ if(hiding){hiding=false;player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
+ const action=nearestAction();if(!action)return;
+ if(action.type==='hide'){hiding=true;player.height=.82;story.say('Вы затаились. Слышно только, как колёса бьют по стыкам рельсов.');return;}
+ const obj=action.object;obj.userData.active=false;obj.visible=false;
+ if(obj.userData.kind==='note')story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');
+ else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
+}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function setPaused(value){
  active=!value;
@@ -46,6 +65,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0021;player.pitch=clamp(player.pitch-e.movementY*.0018,-.72,.72)});
 document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Escape'&&active)setPaused(true)});
 document.addEventListener('keyup',e=>keys.delete(e.code));
+document.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE'&&active){interact();}if((e.code==='KeyC'||e.code==='ControlLeft'||e.code==='ControlRight')&&active&&!hiding){crouched=!crouched;player.height=crouched?1.05:1.62;story.say(crouched?'Вы пригнулись. Шаги звучат тише.':'Вы выпрямились.');}});
 window.addEventListener('blur',()=>{if(active)setPaused(true)});
 function move(dt){
  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
@@ -56,14 +76,16 @@ function move(dt){
  if(keys.has('KeyD')||keys.has('ArrowRight'))direction.add(right);
  if(keys.has('KeyA')||keys.has('ArrowLeft'))direction.sub(right);
  const moving=direction.lengthSq()>0;
- if(moving){direction.normalize();const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight'))?3.25:2.15;player.x=clamp(player.x+direction.x*speed*dt,-bounds.x,bounds.x);player.z=clamp(player.z+direction.z*speed*dt,bounds.minZ,bounds.maxZ);walkPhase+=dt*speed*3.4}
+ if(moving){direction.normalize();const speed=crouched?1.0:((keys.has('ShiftLeft')||keys.has('ShiftRight'))?3.25:2.15);player.x=clamp(player.x+direction.x*speed*dt,-bounds.x,bounds.x);player.z=clamp(player.z+direction.z*speed*dt,bounds.minZ,bounds.maxZ);walkPhase+=dt*speed*3.4}
  return moving;
 }
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
  if(active){
-  const moving=move(dt);
+  const moving=hiding?false:move(dt);
+  const action=nearestAction();prompt.textContent=action?action.label:'';
+  if(Date.now()>dialogueUntil)story.update(dt);
   const sway=Math.sin(elapsed*2.7)*.012+Math.sin(elapsed*5.4)*.004;
   camera.position.set(player.x,player.height+(moving?Math.sin(walkPhase)*.025:0)+sway,player.z);
   camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch+Math.sin(elapsed*2.7)*.003;
