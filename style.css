@@ -287,3 +287,11 @@
 .menu-art-label,.menu-art-caption{font-size:7px!important;opacity:.72}
 .menu-version{bottom:4.1%!important;opacity:.7}
 @media(max-height:740px){.menu-copy{padding-top:1vh!important;padding-bottom:1vh!important}}
+
+
+/* Concealment: a narrow gap beneath the berth, with the corridor reduced to a slit. */
+.hide-overlay{position:absolute;z-index:4;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;background:radial-gradient(ellipse at center,transparent 12%,#020304 78%)}
+.hide-overlay:before{content:"";position:absolute;left:0;right:0;top:43%;height:13%;background:linear-gradient(180deg,#020304 0%,transparent 28%,#111719 48%,transparent 72%,#020304 100%);box-shadow:0 0 45px 25px #000}
+.hide-overlay span{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);font-size:9px;letter-spacing:.38em;color:#9e8d70;text-shadow:0 2px 8px #000;opacity:.72;animation:holdBreath 4.8s ease-in-out infinite}
+#game.hiding .hide-overlay{opacity:1;visibility:visible}
+@keyframes holdBreath{0%,100%{opacity:.42}50%{opacity:.9}}

@@ -4,6 +4,7 @@ import {Story} from './story.js';
 import {AudioEngine} from './audio.js';
 
 const viewport=document.querySelector('#viewport');
+const gameRoot=document.querySelector('#game');
 const intro=document.querySelector('#intro');
 const startButton=document.querySelector('#start');
 const pauseLayer=document.querySelector('#pause');
@@ -99,9 +100,19 @@ const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);s
 const {car,snow,outsideWorld,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
 const audio=new AudioEngine();
-intro.addEventListener('pointerdown',()=>{audio.startMenuAmbient();if(menuSoundButton)menuSoundButton.textContent='ЗВУК: ВКЛ';},{once:true});
 const menuSoundButton=document.getElementById('menu-sound');
-menuSoundButton?.addEventListener('click',e=>{e.stopPropagation();if(!audio.menuStarted){audio.setSoundEnabled(true);audio.startMenuAmbient();menuSoundButton.textContent='ЗВУК: ВКЛ';return;}const enabled=audio.soundEnabled===false;audio.setSoundEnabled(enabled);menuSoundButton.textContent=enabled?'ЗВУК: ВКЛ':'ЗВУК: ВЫКЛ';});
+intro.addEventListener('pointerdown',e=>{
+ if(e.target.closest('#menu-sound'))return;
+ if(audio.soundEnabled&&!audio.menuStarted){audio.startMenuAmbient();if(menuSoundButton)menuSoundButton.textContent='ЗВУК: ВКЛ';}
+});
+menuSoundButton?.addEventListener('click',e=>{
+ e.stopPropagation();
+ const enabled=!audio.soundEnabled;
+ audio.setSoundEnabled(enabled);
+ if(enabled&&!audio.menuStarted)audio.startMenuAmbient();
+ menuSoundButton.textContent=enabled?'ЗВУК: ВКЛ':'ЗВУК: ВЫКЛ';
+ menuSoundButton.setAttribute('aria-pressed',String(enabled));
+});
 
 
 const keys=new Set();
@@ -125,7 +136,7 @@ function nearestAction(){
  return best;
 }
 function interact(){
- if(hiding){hiding=false;player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
+ if(hiding){hiding=false;gameRoot.classList.remove('hiding');player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
  if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');return;}if(!conductorUnlocked){story.say('Дверь купе проводника заперта. На табличке выцарапано: «Три прокола».');return;}}
  if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь. Контролёр — это борьба вашего сердца за ещё один удар.',16);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';audio.heartbeat();
   car.visible=false;conductor.visible=false;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,3,18);ambient.intensity=1.4;moon.intensity=.15;
@@ -135,7 +146,7 @@ function interact(){
   const points=[];for(let i=0;i<24;i++){const x=-.34+i*.03;const y=(i%12===5?-.05:i%12===6?.13:i%12===7?-.18:0);points.push(new THREE.Vector3(x,y,.19));}const ecg=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x5cff9b}));monitor.add(ecg);
   const glow=new THREE.PointLight(0xffffff,2.2,10);glow.position.set(0,3,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
  const action=nearestAction();if(!action)return;
- if(action.type==='hide'){hiding=true;player.height=.82;story.say('Вы затаились. Слышно только, как колёса бьют по стыкам рельсов.');return;}
+ if(action.type==='hide'){hiding=true;gameRoot.classList.add('hiding');player.height=.82;story.say('Вы затаились. Сквозь узкую щель виден только пол коридора. Не шевелитесь.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
  if(obj.userData.kind==='ticket'){tickets++;if(act===2){act=3;story.say('АКТ III — БИЛЕТЫ. Первый билет холоден, будто его только что вынули изо льда. Найдите ещё два. И не задерживайтесь под светом фонаря.',9);objective.textContent='АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';}else story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}}
  else if(obj.userData.kind==='note'){audio.paper();noteRead=true;if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — ПЕРВЫЙ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Необходимо переждать его в купе.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
@@ -313,7 +324,7 @@ function animate(now){
     attackCooldown=9;conductorState='patrol';stateTimer=0;
     story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе. На этот раз он отступил в темноту…',8);
     audio.heartbeat();
-    hiding=false;crouched=false;player.height=1.62;player.x=0;player.z=-15.8;
+    hiding=false;gameRoot.classList.remove('hiding');crouched=false;player.height=1.62;player.x=0;player.z=-15.8;
     conductor.position.set(0,0,-4);conductor.rotation.y=Math.PI;
     respawnGrace=9;alarmCooldown=9;lastSeenX=0;lastSeenZ=-15.8;
    }
