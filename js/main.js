@@ -31,6 +31,68 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.18;
 viewport.appendChild(renderer.domElement);
+
+const menuScene=new THREE.Scene();
+menuScene.background=new THREE.Color(0x070c11);
+menuScene.fog=new THREE.FogExp2(0x10171c,.018);
+const menuCamera=new THREE.PerspectiveCamera(48,4/3,.1,120);
+menuCamera.position.set(13,7.2,19);
+menuCamera.lookAt(-1,1.8,-1.5);
+const menuAmbient=new THREE.HemisphereLight(0x9eabb6,0x111316,.72);menuScene.add(menuAmbient);
+const menuMoon=new THREE.DirectionalLight(0x9aadc0,1.25);menuMoon.position.set(-7,13,5);menuScene.add(menuMoon);
+const menuTrain=new THREE.Group();menuScene.add(menuTrain);
+const metal=new THREE.MeshStandardMaterial({color:0x20282c,metalness:.72,roughness:.42});
+const edge=new THREE.MeshStandardMaterial({color:0x796344,metalness:.65,roughness:.38});
+const darkGlass=new THREE.MeshStandardMaterial({color:0x080e12,metalness:.25,roughness:.2,emissive:0x080e12});
+const litGlass=new THREE.MeshStandardMaterial({color:0xc49b5c,emissive:0x9b6b32,emissiveIntensity:1.25,roughness:.25});
+const body=new THREE.Mesh(new THREE.BoxGeometry(15,2.8,2.8),metal);body.position.set(0,2.35,-2.2);menuTrain.add(body);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(14.7,.22,2.95),edge);roof.position.set(0,3.82,-2.2);menuTrain.add(roof);
+const belt=new THREE.Mesh(new THREE.BoxGeometry(15,.2,2.86),edge);belt.position.set(0,1.9,-.76);menuTrain.add(belt);
+for(let i=0;i<7;i++){
+ const x=-6.1+i*2.02;
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.28,.12),edge);frame.position.set(x,2.85,-.72);menuTrain.add(frame);
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(1.23,1.06,.08),i===3?darkGlass:litGlass);glass.position.set(x,2.86,-.64);menuTrain.add(glass);
+ const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,1.02,.04),edge);mullion.position.set(x,2.86,-.57);menuTrain.add(mullion);
+}
+for(let i=0;i<8;i++){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.2,12),new THREE.MeshStandardMaterial({color:0x080a0b,metalness:.6,roughness:.7}));
+ wheel.rotation.x=Math.PI/2;wheel.position.set(-6.3+i*1.8,1.05,-.63);menuTrain.add(wheel);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.22,10),edge);hub.rotation.x=Math.PI/2;hub.position.set(-6.3+i*1.8,1.05,-.5);menuTrain.add(hub);
+}
+const headlamp=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshBasicMaterial({color:0xffd995}));
+headlamp.position.set(7.52,2.3,-.68);menuTrain.add(headlamp);
+const headGlow=new THREE.PointLight(0xffc878,9,17,2);headGlow.position.set(7.8,2.6,1.1);menuScene.add(headGlow);
+const platform=new THREE.Mesh(new THREE.PlaneGeometry(70,18),new THREE.MeshStandardMaterial({color:0x252a2b,roughness:.95}));
+platform.rotation.x=-Math.PI/2;platform.position.set(0,.12,5.3);menuScene.add(platform);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x080d11,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.06;menuScene.add(ground);
+for(let k=0;k<2;k++){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(55,.12,.14),edge);rail.position.set(0,.18,-4.5+k*.95);menuScene.add(rail);
+ for(let i=0;i<35;i++){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,1.8),new THREE.MeshStandardMaterial({color:0x171718}));sleeper.position.set(-17+i,-.02,-4.95);menuScene.add(sleeper);}
+}
+for(let i=0;i<8;i++){
+ const x=-18+i*5.2;
+ const column=new THREE.Mesh(new THREE.BoxGeometry(.22,7,.22),new THREE.MeshStandardMaterial({color:0x242b2e,metalness:.45,roughness:.65}));
+ column.position.set(x,3.5,8.5);menuScene.add(column);
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(5.3,.2,.25),edge);beam.position.set(x+2.5,6.9,8.5);menuScene.add(beam);
+ const bulb=new THREE.PointLight(0xd9b477, i===3?32:18, i===3?17:12,2);bulb.position.set(x,6.45,7.9);menuScene.add(bulb);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xffd99b}));lamp.position.copy(bulb.position);menuScene.add(lamp);
+}
+const clockCanvas=document.createElement('canvas');clockCanvas.width=512;clockCanvas.height=256;
+const cx=clockCanvas.getContext('2d');cx.fillStyle='#111719';cx.fillRect(0,0,512,256);cx.strokeStyle='#9b8058';cx.lineWidth=8;cx.strokeRect(8,8,496,240);
+cx.fillStyle='#d7bd8d';cx.font='bold 112px Georgia';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('04:17',256,132);
+const clockTexture=new THREE.CanvasTexture(clockCanvas);clockTexture.colorSpace=THREE.SRGBColorSpace;
+const clockBoard=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.2),new THREE.MeshBasicMaterial({map:clockTexture}));
+clockBoard.position.set(-8,5.2,8.35);menuScene.add(clockBoard);
+const shadowPerson=new THREE.Group();
+const coat=new THREE.Mesh(new THREE.ConeGeometry(.72,2.25,7),new THREE.MeshStandardMaterial({color:0x030506,roughness:1}));coat.position.y=1.15;shadowPerson.add(coat);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),new THREE.MeshStandardMaterial({color:0x050606}));head.position.y=2.45;shadowPerson.add(head);
+const face=new THREE.Mesh(new THREE.CircleGeometry(.2,12),new THREE.MeshBasicMaterial({color:0xb28a52}));face.position.set(0,2.45,.29);shadowPerson.add(face);
+shadowPerson.position.set(-1,1,-2.7);shadowPerson.scale.set(.65,.9,.65);menuScene.add(shadowPerson);
+const menuSnowCount=520,menuSnowPositions=new Float32Array(menuSnowCount*3);
+for(let i=0;i<menuSnowCount;i++){menuSnowPositions[i*3]=(Math.random()-.5)*55;menuSnowPositions[i*3+1]=Math.random()*16;menuSnowPositions[i*3+2]=(Math.random()-.5)*45;}
+const menuSnowGeometry=new THREE.BufferGeometry();menuSnowGeometry.setAttribute('position',new THREE.BufferAttribute(menuSnowPositions,3));
+const menuSnow=new THREE.Points(menuSnowGeometry,new THREE.PointsMaterial({color:0xcbd3d7,size:.055,transparent:true,opacity:.68}));menuScene.add(menuSnow);
 const ambient=new THREE.AmbientLight(0xb0a99a,.62);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
 const {car,snow,outsideWorld,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
@@ -272,8 +334,21 @@ function animate(now){
   camera.rotation.z=Math.sin(elapsed*1.7)*.0015+pressure*Math.sin(elapsed*8)*.0025;
   clock.textContent='04:'+String(17+Math.floor(elapsed/60)%43).padStart(2,'0');
  }
- renderer.render(scene,camera);
+ if(!intro.classList.contains('hidden')){
+  const t=now*.001;
+  menuTrain.position.x=Math.sin(t*.11)*.28;
+  menuTrain.position.z=-2.2+Math.sin(t*.07)*.08;
+  menuTrain.rotation.y=Math.sin(t*.08)*.008;
+  headGlow.intensity=8.5+Math.sin(t*1.7)*1.1;
+  shadowPerson.visible=Math.sin(t*.21)>.72;
+  menuCamera.position.x=13+Math.sin(t*.055)*.45;
+  menuCamera.lookAt(-1,1.8,-1.5);
+  const mp=menuSnow.geometry.attributes.position;
+  for(let i=0;i<mp.count;i++){let y=mp.getY(i)-dt*(.7+(i%5)*.13);let x=mp.getX(i)-dt*.32;if(y<0){y=16; x=(Math.random()-.5)*55;}mp.setY(i,y);mp.setX(i,x);}
+  mp.needsUpdate=true;
+  renderer.render(menuScene,menuCamera);
+ }else renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
-const resize=()=>{const w=window.innerWidth,h=window.innerHeight;const aspect=w/h;camera.aspect=aspect;camera.updateProjectionMatrix();renderer.setSize(480,Math.round(480/aspect),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%'};
+const resize=()=>{const w=window.innerWidth,h=window.innerHeight;const aspect=w/h;camera.aspect=aspect;camera.updateProjectionMatrix();menuCamera.aspect=aspect;menuCamera.updateProjectionMatrix();renderer.setSize(480,Math.round(480/aspect),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%'};
 window.addEventListener('resize',resize);resize();

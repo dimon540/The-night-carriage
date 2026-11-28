@@ -236,3 +236,20 @@
 @media(prefers-reduced-motion:reduce){
  .station-snow,.station-fog,.station-lamp,.station-conductor,.station-clock span{animation:none!important}
 }
+
+/* The menu is a transparent interface over the actual Three.js station scene. */
+.intro{background:transparent!important;isolation:isolate}
+.intro:before{border-color:#b99a6a22!important;box-shadow:inset 0 0 80px #0005!important}
+.intro:after{opacity:.18}
+.menu-atmosphere,.menu-window,.menu-vignette{display:none!important}
+.menu-layout{grid-template-columns:minmax(390px,.8fr) 1.2fr!important;pointer-events:none}
+.menu-copy{pointer-events:auto;max-width:620px;padding:28px 28px 28px clamp(22px,4vw,58px)!important;
+ background:linear-gradient(90deg,#05090df2 0%,#070b0dd9 72%,transparent 100%)}
+.menu-art{pointer-events:none;background:none!important;box-shadow:none!important;border:0!important}
+.menu-art:before,.menu-art:after,.menu-platform-line,.menu-stamp,.menu-train,.station-depth{display:none!important}
+.menu-art-label,.menu-art-caption{position:absolute;right:7%;font-size:8px;letter-spacing:.22em;color:#b7a078;text-shadow:0 2px 8px #000}
+.menu-art-label{top:14%}.menu-art-caption{bottom:12%;right:8%;color:#9d927e}
+.menu-copy h1{font-size:clamp(58px,7vw,104px)!important}
+.menu-ticket,.menu-copy button,.look-setting,.menu-bottom{position:relative;z-index:2}
+@media(max-width:900px){.menu-layout{display:block!important}.menu-copy{background:linear-gradient(90deg,#05090deF,#070b0dbb 82%,transparent);max-width:650px}.menu-art{position:absolute;inset:0;opacity:1!important;width:100%!important;height:100%!important}}
+@media(max-width:560px){.menu-copy{padding:22px 20px!important;background:linear-gradient(90deg,#05090df5,#070b0dd9 90%,transparent)}}
