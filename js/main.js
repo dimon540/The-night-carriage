@@ -22,9 +22,9 @@ renderer.setPixelRatio(1);
 renderer.setSize(480,360,false);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=.8;
+renderer.toneMappingExposure=1.08;
 viewport.appendChild(renderer.domElement);
-const ambient=new THREE.AmbientLight(0x89909b,.23);scene.add(ambient);
+const ambient=new THREE.AmbientLight(0xb0a99a,.42);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
 const {car,snow,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
@@ -37,6 +37,7 @@ const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
+let respawnGrace=0,actStartedAt=0,noteRead=false;
 function nearestAction(){
  if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
  let best=null,bestD=2.15;
@@ -57,8 +58,9 @@ function interact(){
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;player.height=.82;story.say('Вы затаились. Слышно только, как колёса бьют по стыкам рельсов.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
- if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3)story.say('Три билета. На каждом прокол от старого компостера. Купе проводника — дальше по вагону.');}
- else if(obj.userData.kind==='note'){audio.paper();story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
+ if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}}
+ else if(obj.userData.kind==='note'){audio.paper();noteRead=true;if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — ПЕРВЫЙ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Необходимо переждать его в купе.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
+ else if(obj.userData.kind==='clue'){audio.paper();story.say(obj.userData.message,9);}
  else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -97,14 +99,13 @@ function animate(now){
  const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
  if(active){
   const moving=hiding?false:move(dt);
-  if(act===1&&player.z>-11){act=2;story.say('АКТ II — ПЕРВЫЙ ОБХОД. Из темноты доносится сухой щелчок компостера. Потом — шаги. Не стойте в проходе.',8);audio.composterClick();objective.textContent='АКТ II — ПЕРВЫЙ ОБХОД';}
-  if(act===2&&player.z>-3){act=3;story.say('АКТ III — БИЛЕТЫ. Половина ламп гаснет. Найдите три билета. Не позволяйте фонарю остановиться на вас.',8);objective.textContent='АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';}
-  if(act===3&&player.z>10&&tickets===3){act=4;story.say('АКТ IV — ОСТАНОВКА. Поезд замедляется. Снег за окнами замирает. Контролёр ждёт у двери проводника. Пригнитесь и не шумите.',8);objective.textContent='АКТ IV — ДОБЕРИТЕСЬ ДО КУПЕ ПРОВОДНИКА';}
-  if(act===3&&player.z>10&&tickets<3){objective.textContent='АКТ III — ОСТАЛОСЬ БИЛЕТОВ: '+(3-tickets);}
+  if(act===2&&elapsed-actStartedAt>18&&!hiding&&conductorState==='patrol'&&player.z>-10){story.say('Лампы над головой гаснут одна за другой. Из динамика доносится неразборчивое объявление: «Пассажиру без билета… оставаться на месте».',9);actStartedAt=elapsed+9999;}
+  if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника.',10);objective.textContent='АКТ IV — ДОБЕРИТЕСЬ ДО КУПЕ ПРОВОДНИКА';}
   conductor.visible=act>=2&&!finale;
   conductorLight.intensity=conductorState==='chase'?7.2:4.2+Math.sin(elapsed*2.1)*.7;
   alarmCooldown=Math.max(0,alarmCooldown-dt);
   attackCooldown=Math.max(0,attackCooldown-dt);
+  respawnGrace=Math.max(0,respawnGrace-dt);
   stateTimer=Math.max(0,stateTimer-dt);
   const dx=player.x-conductor.position.x,dz=player.z-conductor.position.z;
   let threat=Math.hypot(dx,dz);
@@ -113,7 +114,7 @@ function animate(now){
     conductor.position.z=-4+Math.sin(elapsed*.22)*8;
     conductor.position.x=Math.sin(elapsed*.31)*.24;
     const detectionRange=crouched?4.2:7.5;
-    if(!hiding&&threat<detectionRange&&(moving||threat<4.2)){
+    if(respawnGrace<=0&&!hiding&&threat<detectionRange&&(moving||threat<4.2)){
      conductorState='chase';stateTimer=4.5;lastSeenX=player.x;lastSeenZ=player.z;
      story.say('ЩЕЛЧОК КОМПОСТЕРА. Контролёр резко поворачивается. Луч фонаря находит вас — БЕГИТЕ ИЛИ ПРЯЧЬТЕСЬ!',6);
      audio.composterClick();
@@ -138,17 +139,19 @@ function animate(now){
     const angle=elapsed*1.8;
     conductor.rotation.y+=Math.sin(angle)*dt*.7;
     conductor.position.x+=Math.sin(angle*1.3)*dt*.12;
-    if(!hiding&&threat<5.5&&(moving||threat<3.5)){conductorState='chase';stateTimer=4.5;story.say('Он услышал вас. Шаги ускоряются.');}
+    if(respawnGrace<=0&&!hiding&&threat<5.5&&(moving||threat<3.5)){conductorState='chase';stateTimer=4.5;story.say('Он услышал вас. Шаги ускоряются.');}
     else if(stateTimer<=0){conductorState='patrol';}
    }
    threat=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
-   if(conductorState==='chase'&&threat<1.52&&attackCooldown===0){
-    attackCooldown=5.5;conductorState='search';stateTimer=2.5;
-    story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе…',7);
+   if(conductorState==='chase'&&respawnGrace<=0&&threat<1.52&&attackCooldown===0){
+    attackCooldown=9;conductorState='patrol';stateTimer=0;
+    story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе. На этот раз он отступил в темноту…',8);
     audio.heartbeat();
-    hiding=false;crouched=false;player.height=1.62;player.x=0;player.z=Math.max(-16.8,lastSeenZ-4.5);
+    hiding=false;crouched=false;player.height=1.62;player.x=0;player.z=-15.8;
+    conductor.position.set(0,0,-4);conductor.rotation.y=Math.PI;
+    respawnGrace=9;alarmCooldown=9;lastSeenX=0;lastSeenZ=-15.8;
    }
-   if(conductorState==='chase'&&threat<6&&alarmCooldown===0&&!hiding){
+   if(conductorState==='chase'&&respawnGrace<=0&&threat<6&&alarmCooldown===0&&!hiding){
     alarmCooldown=2.8;
     if(!story.element.classList.contains('visible'))story.say('Фонарь приближается. Контролёр идёт прямо на вас!',3);
    }

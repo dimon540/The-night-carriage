@@ -50,11 +50,11 @@ function coatTexture(){
 }
 export function buildTrain(scene){
  const mats={
-  wall:new THREE.MeshStandardMaterial({color:0x51483c,roughness:.98,map:woodTexture()}),
-  darkWood:new THREE.MeshStandardMaterial({color:0x38291f,roughness:.9,map:woodTexture()}),
-  floor:new THREE.MeshStandardMaterial({color:0x77716a,roughness:.94,map:floorTexture()}),
+  wall:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.98,map:woodTexture()}),
+  darkWood:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,map:woodTexture()}),
+  floor:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,map:floorTexture()}),
   ceiling:new THREE.MeshStandardMaterial({color:0x242321,roughness:1}),
-  fabric:new THREE.MeshStandardMaterial({color:0x45534d,roughness:1,map:fabricTexture()}),
+  fabric:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,map:fabricTexture()}),
   brass:new THREE.MeshStandardMaterial({color:0x8a7047,metalness:.65,roughness:.45}),
   glass:new THREE.MeshStandardMaterial({color:0x111a20,roughness:.2,metalness:.1,emissive:0x07121b,emissiveIntensity:.5}),
   metal:new THREE.MeshStandardMaterial({color:0x414346,metalness:.7,roughness:.65,map:metalTexture()}),
@@ -194,6 +194,9 @@ export function buildTrain(scene){
  makeProp(ticketTex,0,.04,-9.3,'ticket','Станция: Память');
  makeProp(ticketTex,0,.04,-2.5,'ticket','Вагон: Последний');
  makeProp(ticketTex,0,.04,5.2,'ticket','Без обратного пути');
+ const clueTex=canvasTexture((c,w,h)=>{c.fillStyle='#b9aa88';c.fillRect(0,0,w,h);c.fillStyle='#463a29';c.font='bold 15px monospace';c.fillText('СЛУЖЕБНАЯ',14,34);c.fillText('ЗАПИСЬ',14,55);c.font='11px monospace';c.fillText('04:17',14,88);c.fillText('НЕ СЧИТАЙТЕ',14,119);c.fillText('ОСТАНОВКИ',14,138);});
+ const clueA=makeProp(clueTex,1.25,.92,-5.2,'clue','Служебная запись');clueA.userData.message='На обороте служебной записи: «Если поезд остановится, не смотрите в окна. За стеклом иногда стоят те, кто уже вышел». Бумага пахнет табаком.';
+ const clueB=makeProp(clueTex,-1.25,.92,8.8,'clue','Расписание');clueB.userData.message='Расписание исписано одним и тем же временем: 04:17. Напротив каждой станции кто-то поставил крест. Последняя строка: «Возвращение не предусмотрено».';
  const hideSpots=[{x:-1.25,z:-13.5,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
  return {car,snow,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 
