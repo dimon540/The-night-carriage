@@ -99,9 +99,9 @@ const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);s
 const {car,snow,outsideWorld,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
 const audio=new AudioEngine();
-intro.addEventListener('pointerdown',()=>audio.startMenuAmbient(),{once:true});
+intro.addEventListener('pointerdown',()=>{audio.startMenuAmbient();if(menuSoundButton)menuSoundButton.textContent='ЗВУК: ВКЛ';},{once:true});
 const menuSoundButton=document.getElementById('menu-sound');
-menuSoundButton?.addEventListener('click',e=>{e.stopPropagation();if(!audio.menuStarted){audio.setSoundEnabled(true);audio.startMenuAmbient();menuSoundButton.textContent='ЗВУК: ВЫКЛ';return;}const enabled=audio.soundEnabled===false;audio.setSoundEnabled(enabled);menuSoundButton.textContent=enabled?'ЗВУК: ВЫКЛ':'ЗВУК: ВКЛ';});
+menuSoundButton?.addEventListener('click',e=>{e.stopPropagation();if(!audio.menuStarted){audio.setSoundEnabled(true);audio.startMenuAmbient();menuSoundButton.textContent='ЗВУК: ВКЛ';return;}const enabled=audio.soundEnabled===false;audio.setSoundEnabled(enabled);menuSoundButton.textContent=enabled?'ЗВУК: ВКЛ':'ЗВУК: ВЫКЛ';});
 
 
 const keys=new Set();
