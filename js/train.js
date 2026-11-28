@@ -253,6 +253,13 @@ export function buildTrain(scene){
  const composterLights=[];
  for(let i=0;i<3;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),new THREE.MeshStandardMaterial({color:0x342d20,emissive:0x090806,emissiveIntensity:.2}));lamp.position.set(-.29,.34,-.09+i*.09);composterGroup.add(lamp);composterLights.push(lamp);}
  composter.userData={kind:'composter',label:'Прокомпостировать билет',active:true,lever:composterLever,lights:composterLights};props.push(composter);
+ // Physical vestibule key, hidden until the conductor compartment is unlocked.
+ const keyGroup=new THREE.Group();keyGroup.position.set(1.34,.12,2.75);keyGroup.visible=false;car.add(keyGroup);
+ const keyMetal=new THREE.MeshStandardMaterial({color:0xb89a61,metalness:.82,roughness:.28});
+ const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,14),keyMetal);keyRing.rotation.x=Math.PI/2;keyGroup.add(keyRing);
+ const keyStem=new THREE.Mesh(new THREE.BoxGeometry(.27,.035,.045),keyMetal);keyStem.position.set(.16,0,0);keyGroup.add(keyStem);
+ const keyTeeth=new THREE.Mesh(new THREE.BoxGeometry(.045,.075,.045),keyMetal);keyTeeth.position.set(.27,-.035,0);keyGroup.add(keyTeeth);
+ keyGroup.userData={kind:'key',label:'Ключ хвостового тамбура',active:false};props.push(keyGroup);
  const hideSpots=[{x:0,z:-12.1,label:'нижняя полка'},{x:0,z:-5,label:'нижняя полка'},{x:0,z:12,label:'за шторкой'}];
  return {car,snow,outsideWorld,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 

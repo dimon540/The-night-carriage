@@ -149,7 +149,7 @@ function nearestAction(){
 }
 function interact(){
  if(hiding){hiding=false;hideHold=0;gameRoot.classList.remove('hiding');player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
- if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&composterCount>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');objective.textContent='АКТ IV — ОТКРОЙТЕ ХВОСТОВОЙ ТАМБУР';return;}if(!conductorUnlocked){story.say(composterCount<3?'Дверь заперта. На табличке: «Сначала предъявите три билета компостеру».':'Дверь купе проводника заперта.');return;}}
+ if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&composterCount>=3&&!conductorUnlocked){conductorUnlocked=true;const key=props.find(p=>p.userData.kind==='key');if(key){key.visible=true;key.userData.active=true;}story.say('Щёлкает замок. Дверь купе приоткрывается сама. На полу внутри лежит связка ключей.');objective.textContent='АКТ IV — ЗАБЕРИТЕ КЛЮЧ ИЗ КУПЕ ПРОВОДНИКА';return;}if(!conductorUnlocked){story.say(composterCount<3?'Дверь заперта. На табличке: «Сначала прокомпостируйте три билета».':'За дверью что-то щёлкает, но ручка не поддаётся.');return;}}
  if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь. Контролёр — это борьба вашего сердца за ещё один удар.',16);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';audio.heartbeat();
   finaleElapsed=0;finaleBeatOne=false;finaleBeatTwo=false;endingShown=false;ending?.classList.remove('visible');
   car.visible=false;conductor.visible=false;outsideWorld.visible=false;snow.visible=false;hiding=false;crouched=false;gameRoot.classList.remove('hiding');player.height=1.62;player.pitch=0;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,5,24);ambient.intensity=1.4;moon.intensity=.15;
@@ -172,6 +172,7 @@ function interact(){
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;hideHold=0;gameRoot.classList.add('hiding');player.height=.82;story.say('Вы затаились. Сквозь узкую щель виден только пол коридора. Не шевелитесь.');return;}
  const obj=action.object;
+ if(obj.userData.kind==='key'){keyObtained=true;obj.userData.active=false;obj.visible=false;audio.paper();story.say('Ключ холодный, будто его только что вынули из снега. На бирке выбито: «ХВОСТОВОЙ ТАМБУР».',8);objective.textContent='АКТ IV — ОТКРОЙТЕ ХВОСТОВОЙ ТАМБУР';return;}
  if(obj.userData.kind==='composter'){
   if(tickets===0){story.say('Компостер щёлкает вхолостую. Сначала соберите три билета.');return;}
   if(composterCount>=tickets||composterCount>=3){story.say('Все найденные билеты уже прокомпостированы.');return;}
@@ -210,25 +211,33 @@ function finishOpening(){
  cinematic.classList.remove('active','phase-1','phase-2','phase-3');
  cinematic.setAttribute('aria-hidden','true');
  crosshair.style.display='block';active=true;
- story.say('Вы приходите в себя на нижней полке. Во рту вкус железа. На соседнем сиденье лежит чужой билет — ещё тёплый.',8);
+ story.say('Вы резко открываете глаза. Вагон пуст. На столике напротив лежит билет с вашим именем — хотя вы не помните, чтобы называли его кому-либо.',8);
  // The camera is controlled only while the game canvas owns the pointer.
  lastPointerX=null;lastPointerY=null;
 }
 function runOpeningCinematic(){
  cinematic.classList.add('active','phase-1');cinematic.setAttribute('aria-hidden','false');
  const beats=[
-  [250,'04:17'],
-  [2600,'Колёса стучат. За окном медленно проплывают чёрные деревья.'],
-  [5200,'В стекле купе отражается человек. В коридоре — никого.']
+  [300,'04:17'],
+  [2600,'Вы не помните, на какой станции сели. Кажется, вы вообще не покупали билет.'],
+  [5600,'Поезд идёт быстро, но за окном уже несколько минут стоит один и тот же фонарь.'],
+  [9000,'На соседнем сиденье лежит билет. Бумага тёплая, будто его только что держали в руке.'],
+  [12600,'В стекле напротив появляется отражение человека. Вы оборачиваетесь — коридор пуст.'],
+  [16600,'Динамик щёлкает. Женский голос шепчет: «Пассажир, не выходите на следующей остановке».'],
+  [20700,'На билете проступает новая строка: 04:17. Время прибытия.']
  ];
  beats.forEach(([delay,line],index)=>openingTimers.push(setTimeout(()=>{
   cinemaLine.textContent=line;
   cinematic.classList.remove('phase-1','phase-2','phase-3','phase-4','phase-5');
   cinematic.classList.add(index===0?'phase-1':index===1?'phase-2':index===2||index===3?'phase-3':index===4?'phase-4':'phase-5');
   if(index===1)audio.carriageCreak();
-  if(index===2){audio.distantKnock();audio.whisper();}
+  if(index===2)audio.distantKnock();
+  if(index===3)audio.paper();
+  if(index===4){audio.whisper();audio.tensionHit();}
+  if(index===5){audio.composterClick();audio.whisper();}
+  if(index===6)audio.tensionHit();
  },delay)));
- openingTimers.push(setTimeout(finishOpening,8200));
+ openingTimers.push(setTimeout(finishOpening,24600));
 }
 function begin(){
  if(active||cinematic.classList.contains('active'))return;
