@@ -124,7 +124,7 @@ let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,foots
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,act=1,tickets=0,composterCount=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
-let hideHold=0,patrolSurvived=false,conductorFootstepTimer=1.4;
+let hideHold=0,patrolSurvived=false,conductorFootstepTimer=1.4,apparitionTimer=0,apparitionDone=false;
 let finaleECG=null,finaleECGClock=0,finaleElapsed=0,finaleBeatOne=false,finaleBeatTwo=false,endingShown=false;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
 let respawnGrace=0,actStartedAt=0;
@@ -185,7 +185,7 @@ function interact(){
  }
  obj.userData.active=false;obj.visible=false;
  if(obj.userData.kind==='ticket'){tickets++;refreshInventory();story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3&&patrolSurvived){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}else if(tickets===3){story.say('Три билета собраны. Но шаги всё ещё рядом. Сначала переждите обход в укрытии.');}}
- else if(obj.userData.kind==='note'){audio.paper();if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — СПРЯЧЬТЕСЬ И ПЕРЕЖДИТЕ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Найдите нижнюю полку, спрячьтесь и переждите шаги.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
+ else if(obj.userData.kind==='note'){audio.paper();if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — ОСМОТРИТЕ ВАГОН';hideHold=0;apparitionDone=false;apparitionTimer=0;story.say('Записка дрожит в пальцах. Из конца вагона отвечают три медленных удара. Потом поезд продолжает ехать, будто ничего не произошло.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
  else if(obj.userData.kind==='clue'){audio.paper();story.say(obj.userData.message,9);}
  else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
 }
@@ -210,30 +210,25 @@ function finishOpening(){
  cinematic.classList.remove('active','phase-1','phase-2','phase-3');
  cinematic.setAttribute('aria-hidden','true');
  crosshair.style.display='block';active=true;
- story.say('Вы просыпаетесь на полустанке. За окном — снег и чёрные деревья. Часы показывают 04:17.',7);
+ story.say('Вы приходите в себя на нижней полке. Во рту вкус железа. На соседнем сиденье лежит чужой билет — ещё тёплый.',8);
  // The camera is controlled only while the game canvas owns the pointer.
  lastPointerX=null;lastPointerY=null;
 }
 function runOpeningCinematic(){
  cinematic.classList.add('active','phase-1');cinematic.setAttribute('aria-hidden','false');
  const beats=[
-  [250,'04:17. Станция не значилась ни в одном расписании.'],
-  [3900,'Снег шёл горизонтально. На платформе не было ни одного следа.'],
-  [7600,'Поезд остановился без тормозного скрежета. Двери открылись сами.'],
-  [11100,'В вагоне горела одна лампа. Остальные будто давно перегорели.'],
-  [14600,'В конце коридора стоял человек. Фонарь был направлен в пол.'],
-  [18100,'Когда вы моргнули, он оказался ближе.']
+  [250,'04:17'],
+  [2600,'Колёса стучат. За окном медленно проплывают чёрные деревья.'],
+  [5200,'В стекле купе отражается человек. В коридоре — никого.']
  ];
  beats.forEach(([delay,line],index)=>openingTimers.push(setTimeout(()=>{
   cinemaLine.textContent=line;
   cinematic.classList.remove('phase-1','phase-2','phase-3','phase-4','phase-5');
   cinematic.classList.add(index===0?'phase-1':index===1?'phase-2':index===2||index===3?'phase-3':index===4?'phase-4':'phase-5');
-  if(index===1)audio.distantKnock();
-  if(index===2)audio.carriageCreak();
-  if(index===4){audio.composterClick();audio.conductorSteps(4);}
-  if(index===5){audio.tensionHit();audio.distantKnock();}
+  if(index===1)audio.carriageCreak();
+  if(index===2){audio.distantKnock();audio.whisper();}
  },delay)));
- openingTimers.push(setTimeout(finishOpening,21800));
+ openingTimers.push(setTimeout(finishOpening,8200));
 }
 function begin(){
  if(active||cinematic.classList.contains('active'))return;
@@ -316,93 +311,46 @@ function animate(now){
    pressureTimer=22+Math.random()*24;pressureCooldown=34;
   }
   if(act===2&&!patrolSurvived){
-   if(hiding){
+    // A short supernatural beat replaces the mandatory stealth checkpoint.
     hideHold+=dt;
-    if(hideHold>=8){
-     patrolSurvived=true;act=3;hideHold=0;
-     audio.composterClick();audio.conductorSteps(2.5);
-     story.say('Шаги остановились прямо за стеной. Полоса фонаря медленно проходит по полу — и исчезает. Путь свободен. Нажмите E, чтобы выбраться из укрытия.',10);
-     objective.textContent=tickets===3?'АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА':'АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';
-     if(tickets===3)story.say('Три билета уже у вас. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.',8);
+    if(!apparitionDone&&hideHold>3.5){
+     apparitionDone=true;apparitionTimer=2.6;conductor.visible=true;
+     conductor.position.set(0,0,12.8);conductor.rotation.y=Math.PI;
+     audio.composterClick();audio.conductorSteps(5);
+     story.say('Три удара из конца вагона. В стекле купе появляется силуэт — но сам коридор пуст.',6);
     }
-   }else hideHold=0;
-  }
-  if(act===2&&conductorState==='patrol'){
-   conductorFootstepTimer-=dt;
-   if(conductorFootstepTimer<=0){
-    const distanceToInspector=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
-    if(distanceToInspector<12)audio.conductorSteps(distanceToInspector);
-    conductorFootstepTimer=1.45+Math.random()*.55;
+    if(apparitionTimer>0){
+     apparitionTimer-=dt;
+     conductor.position.x=Math.sin(elapsed*2.1)*.035;
+     if(apparitionTimer<=0){conductor.visible=false;audio.tensionHit();}
+    }
+    if(hideHold>10){
+     patrolSurvived=true;act=3;hideHold=0;conductor.visible=false;
+     story.say('За окном снова только снег. На сиденье остался мокрый след ладони.',7);
+     objective.textContent=tickets===3?'АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА':'АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';
+     if(tickets===3)story.say('Три билета уже у вас. Теперь найдите старый компостер.',7);
+    }
    }
-  }
-  footstepTimer-=dt;
+   footstepTimer-=dt;
   if(moving&&!hiding&&footstepTimer<=0){audio.footsteps(crouched);footstepTimer=crouched ? .68 : ((keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .30 : .43);}
   if(!moving)footstepTimer=Math.min(footstepTimer,.12);
-  if(act===2&&elapsed-actStartedAt>18&&!hiding&&conductorState==='patrol'&&player.z>-10){story.say('Лампы над головой гаснут одна за другой. Из динамика доносится неразборчивое объявление: «Пассажиру без билета… оставаться на месте».',9);actStartedAt=elapsed+9999;}
+  if(act===2&&elapsed-actStartedAt>6&&!hiding&&conductorState==='patrol'&&player.z>-10){story.say('Из динамика доносится тихий шёпот: «Не смотрите в окно».',6);audio.whisper();actStartedAt=elapsed+9999;}
   if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника. Но сначала — старый компостер у хвостовой двери.',10);objective.textContent='АКТ IV — ПРОКОМПОСТИРУЙТЕ ТРИ БИЛЕТА';}
-  conductor.visible=act>=2&&!finale;
-  conductorLight.intensity=conductorState==='chase'?7.2:4.2+Math.sin(elapsed*2.1)*.7;
+  conductor.visible=act===2&&apparitionTimer>0&&!finale;
+  conductorLight.intensity=apparitionTimer>0?5.8+Math.sin(elapsed*19)*1.4:0;
   alarmCooldown=Math.max(0,alarmCooldown-dt);
   attackCooldown=Math.max(0,attackCooldown-dt);
   respawnGrace=Math.max(0,respawnGrace-dt);
-  stateTimer=Math.max(0,stateTimer-dt);
-  const dx=player.x-conductor.position.x,dz=player.z-conductor.position.z;
-  let threat=Math.hypot(dx,dz);
-  if(act>=2&&!finale){
-   if(conductorState==='patrol'){
-    conductor.position.z=-4+Math.sin(elapsed*.28)*8;
-    conductor.position.x=Math.sin(elapsed*.31)*.24;
-    // The face and lantern must lead the patrol, never trail behind it.
-    const patrolVelocityZ=Math.cos(elapsed*.28)*2.24;
-    const patrolVelocityX=Math.cos(elapsed*.31)*.0744;
-    conductor.rotation.y=Math.atan2(patrolVelocityX,patrolVelocityZ);
-    if(conductor.children[0]){
-     conductor.children[0].rotation.z=Math.sin(elapsed*5.2)*.018;
-     conductor.children[0].position.y=.04+Math.abs(Math.sin(elapsed*5.2))*.025;
-    }
-    const detectionRange=crouched?4.2:7.5;
-    if(respawnGrace<=0&&!hiding&&threat<detectionRange&&(moving||threat<4.2)){
-     conductorState='chase';stateTimer=4.5;lastSeenX=player.x;lastSeenZ=player.z;
-     story.say('ЩЕЛЧОК КОМПОСТЕРА. Контролёр резко поворачивается. Луч фонаря находит вас — БЕГИТЕ ИЛИ ПРЯЧЬТЕСЬ!',6);
-     audio.composterClick();
-    }
-   }else if(conductorState==='chase'){
-    if(!hiding){lastSeenX=player.x;lastSeenZ=player.z;stateTimer=4.5;}
-    const tx=hiding?lastSeenX:player.x,tz=hiding?lastSeenZ:player.z;
-    const vx=tx-conductor.position.x,vz=tz-conductor.position.z,len=Math.max(.001,Math.hypot(vx,vz));
-    const speed=hiding?1.05:2.25;
-    // Maintain personal space and prevent the inspector from clipping through the player.
-    const stopDistance=hiding?1.65:1.28;
-    const travel=Math.max(0,len-stopDistance);
-    if(travel>0.001){
-     const step=Math.min(travel,speed*dt);
-     conductor.position.x=clamp(conductor.position.x+vx/len*step,-.34,.34);
-     conductor.position.z=clamp(conductor.position.z+vz/len*step,-17.4,17.4);
-    }
-    conductor.rotation.y=Math.atan2(vx,vz);
-    if(hiding&&threat>2.2){conductorState='search';stateTimer=3.8;}
-    else if(stateTimer<=0){conductorState='search';stateTimer=3.8;}
-   }else if(conductorState==='search'){
-    const angle=elapsed*1.8;
-    conductor.rotation.y+=Math.sin(angle)*dt*.7;
-    conductor.position.x+=Math.sin(angle*1.3)*dt*.12;
-    if(respawnGrace<=0&&!hiding&&threat<5.5&&(moving||threat<3.5)){conductorState='chase';stateTimer=4.5;story.say('Он услышал вас. Шаги ускоряются.');}
-    else if(stateTimer<=0){conductorState='patrol';}
-   }
-   threat=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
-   if(conductorState==='chase'&&respawnGrace<=0&&threat<1.52&&attackCooldown===0){
-    attackCooldown=9;conductorState='patrol';stateTimer=0;
-    story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе. На этот раз он отступил в темноту…',8);
-    if(!scareOneDone){triggerScare('ВАШЕ ВРЕМЯ ИСТЕКЛО');scareOneDone=true;}
-    audio.heartbeat();
-    hiding=false;gameRoot.classList.remove('hiding');crouched=false;player.height=1.62;player.x=0;player.z=-15.8;
-    conductor.position.set(0,0,-4);conductor.rotation.y=0;
-    respawnGrace=9;alarmCooldown=9;lastSeenX=0;lastSeenZ=-15.8;
-   }
-   if(conductorState==='chase'&&respawnGrace<=0&&threat<6&&alarmCooldown===0&&!hiding){
-    alarmCooldown=2.8;
-    if(!story.element.classList.contains('visible'))story.say('Фонарь приближается. Контролёр идёт прямо на вас!',3);
-   }
+  // The Conductor is a rare apparition, never a guard patrolling the carriage.
+  if(act===4&&!finale&&!apparitionDone&&composterCount===0&&elapsed-actStartedAt>5){
+   apparitionDone=true;apparitionTimer=3.2;conductor.visible=true;
+   conductor.position.set(0,0,11.5);conductor.rotation.y=Math.PI;
+   audio.distantKnock();audio.conductorSteps(7);
+   story.say('В остановившемся поезде кто-то медленно проходит мимо двери. Тень не совпадает с направлением света.',7);
+  }
+  if(act===4&&apparitionTimer>0){
+   apparitionTimer-=dt;
+   if(apparitionTimer<=0){conductor.visible=false;audio.tensionHit();}
   }
 
   const action=nearestAction();prompt.textContent=action?action.label:'';
@@ -417,7 +365,7 @@ function animate(now){
   if(act!==4&&!finale){outsideWorld.position.z-=dt*8.5;if(outsideWorld.position.z< -40)outsideWorld.position.z+=80;}
   if(act===4){outsideWorld.position.z=0;}
   // Subtle instability: the carriage breathes, but never shakes continuously.
-  const pressure=act>=2&&!finale&&conductorState!=='patrol'?1:0;
+  const pressure=apparitionTimer>0?1:0;
   camera.rotation.z=Math.sin(elapsed*1.7)*.0015+pressure*Math.sin(elapsed*8)*.0025;
   if(finale){
    finaleElapsed+=dt;
