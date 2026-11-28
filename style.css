@@ -253,3 +253,15 @@
 .menu-ticket,.menu-copy button,.look-setting,.menu-bottom{position:relative;z-index:2}
 @media(max-width:900px){.menu-layout{display:block!important}.menu-copy{background:linear-gradient(90deg,#05090deF,#070b0dbb 82%,transparent);max-width:650px}.menu-art{position:absolute;inset:0;opacity:1!important;width:100%!important;height:100%!important}}
 @media(max-width:560px){.menu-copy{padding:22px 20px!important;background:linear-gradient(90deg,#05090df5,#070b0dd9 90%,transparent)}}
+
+/* Menu polish pass: restrained interface, focus on the moving scene */
+.menu-bottom #menu-sound{pointer-events:auto;width:auto;min-width:0;height:auto;padding:5px 8px;background:transparent;border:1px solid #78644766;color:#98866a;font:8px 'Courier New',monospace;letter-spacing:.15em;cursor:pointer;transition:.25s}
+.menu-bottom #menu-sound:hover{color:#e1c89b;border-color:#c39b62;background:#261d12}
+.menu-copy{backdrop-filter:blur(1.5px)}
+.menu-topline{color:#a39987}
+.menu-lead{line-height:1.75!important}
+.menu-ticket{background:linear-gradient(90deg,#080b0c44,transparent)}
+.menu-art-label{opacity:.8}
+.intro:before{inset:5.8% 5.2%;border-color:#b99a6a17}
+.menu-version{bottom:3%;opacity:.7}
+@media(max-width:650px){.menu-bottom #menu-sound{align-self:center}}

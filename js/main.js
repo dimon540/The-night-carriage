@@ -89,16 +89,19 @@ const coat=new THREE.Mesh(new THREE.ConeGeometry(.72,2.25,7),new THREE.MeshStand
 const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),new THREE.MeshStandardMaterial({color:0x050606}));head.position.y=2.45;shadowPerson.add(head);
 const face=new THREE.Mesh(new THREE.CircleGeometry(.2,12),new THREE.MeshBasicMaterial({color:0xb28a52}));face.position.set(0,2.45,.29);shadowPerson.add(face);
 shadowPerson.position.set(-1,1,-.52);shadowPerson.scale.set(.65,.9,.65);menuScene.add(shadowPerson);
-const menuSnowCount=520,menuSnowPositions=new Float32Array(menuSnowCount*3);
+const menuSnowCount=240,menuSnowPositions=new Float32Array(menuSnowCount*3);
 for(let i=0;i<menuSnowCount;i++){menuSnowPositions[i*3]=(Math.random()-.5)*55;menuSnowPositions[i*3+1]=Math.random()*16;menuSnowPositions[i*3+2]=(Math.random()-.5)*45;}
 const menuSnowGeometry=new THREE.BufferGeometry();menuSnowGeometry.setAttribute('position',new THREE.BufferAttribute(menuSnowPositions,3));
-const menuSnow=new THREE.Points(menuSnowGeometry,new THREE.PointsMaterial({color:0xcbd3d7,size:.055,transparent:true,opacity:.68}));menuScene.add(menuSnow);
+const menuSnow=new THREE.Points(menuSnowGeometry,new THREE.PointsMaterial({color:0xcbd3d7,size:.038,transparent:true,opacity:.48}));menuScene.add(menuSnow);
 const ambient=new THREE.AmbientLight(0xb0a99a,.62);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
 const {car,snow,outsideWorld,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
 const audio=new AudioEngine();
 intro.addEventListener('pointerdown',()=>audio.startMenuAmbient(),{once:true});
+const menuSoundButton=document.getElementById('menu-sound');
+menuSoundButton?.addEventListener('click',e=>{e.stopPropagation();audio.setSoundEnabled(!audio.soundEnabled);menuSoundButton.textContent=audio.soundEnabled?'ЗВУК: ВКЛ':'ЗВУК: ВЫКЛ';});
+
 
 const keys=new Set();
 const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),height:1.62};

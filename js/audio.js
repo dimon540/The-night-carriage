@@ -3,7 +3,7 @@ export class AudioEngine {
  ensureContext(){
   if(this.context)return true;
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;
-  this.context=new Ctx();this.master=this.context.createGain();this.master.gain.value=.24;this.master.connect(this.context.destination);return true;
+  this.context=new Ctx();this.master=this.context.createGain();this.master.gain.value=.24;this.soundEnabled=true;this.master.connect(this.context.destination);return true;
  }
  startMenuAmbient(){
   if(this.menuStarted||this.started||!this.ensureContext())return;
@@ -22,6 +22,8 @@ export class AudioEngine {
   if(!this.context||!this.menuGain||this.paused)return;
   const c=this.context,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sine';o.frequency.value=freq;f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(gain,c.currentTime+1.1);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);o.connect(f);f.connect(g);g.connect(this.menuGain);o.start();o.stop(c.currentTime+duration+.1);
  }
+
+ setSoundEnabled(value){this.soundEnabled=value;if(this.master)this.master.gain.setTargetAtTime(value?.24:0,this.context.currentTime,.12);}
  start(){
   if(this.started){this.setPaused(false);return;}
   if(!this.ensureContext())return;
