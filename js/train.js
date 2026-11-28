@@ -244,6 +244,6 @@ export function buildTrain(scene){
  const clueA=makeProp(clueTex,1.25,.92,-5.2,'clue','Служебная запись');clueA.userData.message='На обороте служебной записи: «Если поезд остановится, не смотрите в окна. За стеклом иногда стоят те, кто уже вышел». Бумага пахнет табаком.';
  const clueB=makeProp(clueTex,-1.25,.92,8.8,'clue','Расписание');clueB.userData.message='Расписание исписано одним и тем же временем: 04:17. Напротив каждой станции кто-то поставил крест. Последняя строка: «Возвращение не предусмотрено».';
  const hideSpots=[{x:-1.25,z:-13.5,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
- return {car,snow,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
+ return {car,snow,outsideWorld,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 
 }

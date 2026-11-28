@@ -27,7 +27,7 @@ renderer.toneMappingExposure=1.18;
 viewport.appendChild(renderer.domElement);
 const ambient=new THREE.AmbientLight(0xb0a99a,.62);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
-const {car,snow,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
+const {car,snow,outsideWorld,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
 const audio=new AudioEngine();
 
@@ -105,6 +105,9 @@ function animate(now){
  const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
  if(active){
   const moving=hiding?false:move(dt);
+  footstepTimer-=dt;
+  if(moving&&!hiding&&footstepTimer<=0){audio.footsteps(crouched);footstepTimer=crouched ? .68 : ((keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .30 : .43);}
+  if(!moving)footstepTimer=Math.min(footstepTimer,.12);
   if(act===2&&elapsed-actStartedAt>18&&!hiding&&conductorState==='patrol'&&player.z>-10){story.say('Лампы над головой гаснут одна за другой. Из динамика доносится неразборчивое объявление: «Пассажиру без билета… оставаться на месте».',9);actStartedAt=elapsed+9999;}
   if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника.',10);objective.textContent='АКТ IV — ДОБЕРИТЕСЬ ДО КУПЕ ПРОВОДНИКА';}
   conductor.visible=act>=2&&!finale;
@@ -170,8 +173,10 @@ function animate(now){
   camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch+Math.sin(elapsed*2.7)*.003;
 
   const p=snow.geometry.attributes.position;
-  for(let i=0;i<p.count;i++){let z=p.getZ(i)+dt*5.5;if(z>35)z=-40;p.setZ(i,z);p.setX(i,p.getX(i)+Math.sin(elapsed+i)*dt*.18)}
+  for(let i=0;i<p.count;i++){let z=p.getZ(i)-dt*(act===4?0:10);if(z< -40)z+=75;p.setZ(i,z);if(act!==4)p.setX(i,p.getX(i)+Math.sin(elapsed*.7+i)*dt*.28)}
   p.needsUpdate=true;
+  if(act!==4&&!finale){outsideWorld.position.z-=dt*8.5;if(outsideWorld.position.z< -40)outsideWorld.position.z+=80;}
+  if(act===4){outsideWorld.position.z=0;}
   clock.textContent='04:'+String(17+Math.floor(elapsed/60)%43).padStart(2,'0');
  }
  renderer.render(scene,camera);
