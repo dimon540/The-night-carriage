@@ -88,7 +88,7 @@ const shadowPerson=new THREE.Group();
 const coat=new THREE.Mesh(new THREE.ConeGeometry(.72,2.25,7),new THREE.MeshStandardMaterial({color:0x030506,roughness:1}));coat.position.y=1.15;shadowPerson.add(coat);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),new THREE.MeshStandardMaterial({color:0x050606}));head.position.y=2.45;shadowPerson.add(head);
 const face=new THREE.Mesh(new THREE.CircleGeometry(.2,12),new THREE.MeshBasicMaterial({color:0xb28a52}));face.position.set(0,2.45,.29);shadowPerson.add(face);
-shadowPerson.position.set(-1,1,-2.7);shadowPerson.scale.set(.65,.9,.65);menuScene.add(shadowPerson);
+shadowPerson.position.set(-1,1,-.52);shadowPerson.scale.set(.65,.9,.65);menuScene.add(shadowPerson);
 const menuSnowCount=520,menuSnowPositions=new Float32Array(menuSnowCount*3);
 for(let i=0;i<menuSnowCount;i++){menuSnowPositions[i*3]=(Math.random()-.5)*55;menuSnowPositions[i*3+1]=Math.random()*16;menuSnowPositions[i*3+2]=(Math.random()-.5)*45;}
 const menuSnowGeometry=new THREE.BufferGeometry();menuSnowGeometry.setAttribute('position',new THREE.BufferAttribute(menuSnowPositions,3));
