@@ -120,7 +120,7 @@ const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),heig
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0,lookSensitivity=.00135,lastPointerX=null,lastPointerY=null,pressureTimer=10,pressureCooldown=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
-let hiding=false,crouched=false,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
+let hiding=false,crouched=false,act=1,tickets=0,composterCount=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 let hideHold=0,patrolSurvived=false,conductorFootstepTimer=1.4;
 let finaleECG=null,finaleECGClock=0;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
@@ -139,7 +139,7 @@ function nearestAction(){
 }
 function interact(){
  if(hiding){hiding=false;hideHold=0;gameRoot.classList.remove('hiding');player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
- if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');return;}if(!conductorUnlocked){story.say('Дверь купе проводника заперта. На табличке выцарапано: «Три прокола».');return;}}
+ if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&composterCount>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');objective.textContent='АКТ IV — НАЙДИТЕ КЛЮЧ ОТ ХВОСТОВОГО ТАМБУРА';return;}if(!conductorUnlocked){story.say(composterCount<3?'Дверь заперта. На табличке: «Сначала предъявите три билета компостеру».':'Дверь купе проводника заперта.');return;}}
  if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь. Контролёр — это борьба вашего сердца за ещё один удар.',16);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';audio.heartbeat();
   car.visible=false;conductor.visible=false;outsideWorld.visible=false;snow.visible=false;hiding=false;crouched=false;gameRoot.classList.remove('hiding');player.height=1.62;player.pitch=0;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,5,24);ambient.intensity=1.4;moon.intensity=.15;
   const white=new THREE.MeshStandardMaterial({color:0xe6e4dc,roughness:.9}),wallMat=new THREE.MeshStandardMaterial({color:0xd7d8d2,roughness:.96}),steel=new THREE.MeshStandardMaterial({color:0x9ca3a6,metalness:.7,roughness:.4}),screen=new THREE.MeshBasicMaterial({color:0x06120e}),glass=new THREE.MeshBasicMaterial({color:0xcbdde0});
@@ -160,7 +160,16 @@ function interact(){
   const glow=new THREE.PointLight(0xffffff,2.2,12);glow.position.set(0,3.8,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;finaleECGClock=0;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;hideHold=0;gameRoot.classList.add('hiding');player.height=.82;story.say('Вы затаились. Сквозь узкую щель виден только пол коридора. Не шевелитесь.');return;}
- const obj=action.object;obj.userData.active=false;obj.visible=false;
+ const obj=action.object;
+ if(obj.userData.kind==='composter'){
+  if(tickets===0){story.say('Компостер щёлкает вхолостую. Сначала соберите три билета.');return;}
+  if(composterCount>=tickets||composterCount>=3){story.say('Все найденные билеты уже прокомпостированы.');return;}
+  composterCount++;audio.composterClick();
+  story.say(['Билет входит с сопротивлением. На нём проступает дата: 04:17.','Второй прокол. Изнутри машины доносится тихий стук, будто кто-то отвечает.','Третий билет исчезает в щели. Компостер сам закрывает заслонку.'][composterCount-1],7);
+  if(composterCount===3){objective.textContent='АКТ IV — ИДИТЕ К КУПЕ ПРОВОДНИКА';story.say('Три билета приняты. В глубине вагона щёлкает замок купе проводника.',8);}
+  return;
+ }
+ obj.userData.active=false;obj.visible=false;
  if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3&&patrolSurvived){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}else if(tickets===3){story.say('Три билета собраны. Но шаги всё ещё рядом. Сначала переждите обход в укрытии.');}}
  else if(obj.userData.kind==='note'){audio.paper();if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — СПРЯЧЬТЕСЬ И ПЕРЕЖДИТЕ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Найдите нижнюю полку, спрячьтесь и переждите шаги.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
  else if(obj.userData.kind==='clue'){audio.paper();story.say(obj.userData.message,9);}

@@ -243,6 +243,13 @@ export function buildTrain(scene){
  const clueTex=canvasTexture((c,w,h)=>{c.fillStyle='#b9aa88';c.fillRect(0,0,w,h);c.fillStyle='#463a29';c.font='bold 15px monospace';c.fillText('СЛУЖЕБНАЯ',14,34);c.fillText('ЗАПИСЬ',14,55);c.font='11px monospace';c.fillText('04:17',14,88);c.fillText('НЕ СЧИТАЙТЕ',14,119);c.fillText('ОСТАНОВКИ',14,138);});
  const clueA=makeProp(clueTex,1.25,.92,-5.2,'clue','Служебная запись');clueA.userData.message='На обороте служебной записи: «Если поезд остановится, не смотрите в окна. За стеклом иногда стоят те, кто уже вышел». Бумага пахнет табаком.';
  const clueB=makeProp(clueTex,-1.25,.92,8.8,'clue','Расписание');clueB.userData.message='Расписание исписано одним и тем же временем: 04:17. Напротив каждой станции кто-то поставил крест. Последняя строка: «Возвращение не предусмотрено».';
+ // Physical ticket puncher: each collected ticket must be fed into the slot.
+ const composter=box(.46,.82,.42,mats.metal,1.98,1.38,12.4,car);
+ const composterFace=box(.025,.48,.31,mats.darkWood,1.735,1.42,12.4,car,false);
+ const composterSlot=box(.035,.055,.23,mats.brass,1.71,1.57,12.4,car,false);
+ const composterLever=box(.09,.24,.08,mats.brass,1.67,1.17,12.55,car,false);composterLever.rotation.z=-.28;
+ const composterLabel=box(.025,.16,.28,mats.darkWood,1.71,1.86,12.4,car,false);
+ composter.userData={kind:'composter',label:'Прокомпостировать билет',active:true};props.push(composter);
  const hideSpots=[{x:-1.25,z:-12.1,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
  return {car,snow,outsideWorld,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 
