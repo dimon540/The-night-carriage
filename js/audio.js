@@ -50,19 +50,29 @@ export class AudioEngine {
   const c=this.context;if(!c||!this.menuGain)return;
   const out=c.createGain();out.gain.setValueAtTime(.0001,when);
   if(kind==='piano'){
-   out.gain.exponentialRampToValueAtTime(volume,when+.035);
-   out.gain.exponentialRampToValueAtTime(volume*.34,when+.32);
+   out.gain.exponentialRampToValueAtTime(volume,when+.012);
+   out.gain.exponentialRampToValueAtTime(volume*.42,when+.18);
+   out.gain.exponentialRampToValueAtTime(volume*.12,when+Math.min(1.1,duration*.58));
    out.gain.exponentialRampToValueAtTime(.0001,when+duration);
   }else{
-   out.gain.setValueAtTime(.0001,when);out.gain.linearRampToValueAtTime(volume,when+.8);out.gain.setTargetAtTime(.0001,when+duration*.72,.45);
+   out.gain.setValueAtTime(.0001,when);
+   out.gain.linearRampToValueAtTime(volume,when+.9);
+   out.gain.setTargetAtTime(.0001,when+duration*.68,.55);
   }
-  const osc=c.createOscillator();osc.type=kind==='piano'?'triangle':'sine';osc.frequency.setValueAtTime(freq,when);
-  const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=kind==='piano'?1450:520;
-  osc.connect(filter);filter.connect(out);out.connect(this.menuGain);
-  if(kind==='piano'){out.connect(this.menuNodes[0]);}
-  osc.start(when);osc.stop(when+duration+.08);
+  const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=kind==='piano'?2350:620;filter.Q.value=.55;
+  filter.connect(out);out.connect(this.menuGain);
   if(kind==='piano'){
-   const overtone=c.createOscillator(),og=c.createGain();overtone.type='sine';overtone.frequency.value=freq*2.01;og.gain.setValueAtTime(.0001,when);og.gain.exponentialRampToValueAtTime(volume*.18,when+.018);og.gain.exponentialRampToValueAtTime(.0001,when+.55);overtone.connect(og);og.connect(this.menuGain);og.connect(this.menuNodes[0]);overtone.start(when);overtone.stop(when+.6);
+   // Hammer-like transient gives the notes a recognizable felt-piano attack.
+   const length=Math.max(1,Math.floor(c.sampleRate*.045)),buffer=c.createBuffer(1,length,c.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,3);
+   const noise=c.createBufferSource(),ng=c.createGain(),nf=c.createBiquadFilter();noise.buffer=buffer;nf.type='bandpass';nf.frequency.value=1900;nf.Q.value=.8;ng.gain.setValueAtTime(volume*.12,when);ng.gain.exponentialRampToValueAtTime(.0001,when+.045);noise.connect(nf);nf.connect(ng);ng.connect(filter);noise.start(when);
+   [1,2.003,3.009,4.02].forEach((partial,i)=>{
+    const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(freq*partial,when);o.detune.setValueAtTime((i%2?1:-1)*1.5,when);
+    const level=volume*[1,.29,.105,.035][i];g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(level,when+.009+i*.004);g.gain.exponentialRampToValueAtTime(.0001,when+duration*(1-i*.13));o.connect(g);g.connect(filter);o.start(when);o.stop(when+duration+.04);
+   });
+   const reverb=this.menuNodes[0];if(reverb)out.connect(reverb);
+  }else{
+   const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq,when);o.detune.value=-2;o.connect(filter);o.start(when);o.stop(when+duration+.1);
   }
  }
  setSoundEnabled(value){this.soundEnabled=value;if(!this.ensureContext())return;if(this.context.state==='suspended')this.context.resume();this.master.gain.setTargetAtTime(value?.42:0,this.context.currentTime,.12);}
