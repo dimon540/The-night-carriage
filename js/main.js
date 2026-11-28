@@ -156,10 +156,16 @@ function interact(){
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function setPaused(value){
  active=!value;
+ if(value)keys.clear();
  pauseLayer.classList.toggle('visible',value);
  audio.setPaused(value);
  if(value&&document.pointerLockElement)document.exitPointerLock();
 }
+resumeButton.addEventListener('click',()=>{
+ setPaused(false);
+ lastPointerX=null;lastPointerY=null;
+ requestLookLock();
+});
 let openingTimers=[];
 let openingFinished=false;
 function finishOpening(){
@@ -201,13 +207,12 @@ function begin(){
 startButton.addEventListener('click',begin);
 cinemaSkip.addEventListener('click',finishOpening);
 function requestLookLock(){
- if(!active||cinematic.classList.contains('active'))return;
+ if(!active||locked||cinematic.classList.contains('active'))return;
  if(renderer.domElement.requestPointerLock){
   try{const request=renderer.domElement.requestPointerLock();if(request&&request.catch)request.catch(()=>{locked=false;});}
   catch(_){locked=false;}
  }
 }
-renderer.domElement.addEventListener('click',requestLookLock);
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 let dragLooking=false;
 renderer.domElement.addEventListener('pointerdown',e=>{
@@ -247,7 +252,7 @@ document.addEventListener('pointerlockerror',()=>{locked=false;lastPointerX=null
 document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Escape'&&active)setPaused(true)});
 document.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE'&&active){interact();}if((e.code==='KeyC'||e.code==='ControlLeft'||e.code==='ControlRight')&&active&&!hiding){crouched=!crouched;player.height=crouched?1.05:1.62;story.say(crouched?'Вы пригнулись. Шаги звучат тише.':'Вы выпрямились.');}});
-window.addEventListener('blur',()=>{if(active)setPaused(true)});
+window.addEventListener('blur',()=>{if(active)setPaused(true);keys.clear();});
 function move(dt){
  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
  const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
