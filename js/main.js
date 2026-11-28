@@ -335,7 +335,7 @@ function animate(now){
   if(moving&&!hiding&&footstepTimer<=0){audio.footsteps(crouched);footstepTimer=crouched ? .68 : ((keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .30 : .43);}
   if(!moving)footstepTimer=Math.min(footstepTimer,.12);
   if(act===2&&elapsed-actStartedAt>6&&!hiding&&conductorState==='patrol'&&player.z>-10){story.say('Из динамика доносится тихий шёпот: «Не смотрите в окно».',6);audio.whisper();actStartedAt=elapsed+9999;}
-  if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника. Но сначала — старый компостер у хвостовой двери.',10);objective.textContent='АКТ IV — ПРОКОМПОСТИРУЙТЕ ТРИ БИЛЕТА';}
+  if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;apparitionDone=false;apparitionTimer=0;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника. Но сначала — старый компостер у хвостовой двери.',10);objective.textContent='АКТ IV — ПРОКОМПОСТИРУЙТЕ ТРИ БИЛЕТА';}
   conductor.visible=act===2&&apparitionTimer>0&&!finale;
   conductorLight.intensity=apparitionTimer>0?5.8+Math.sin(elapsed*19)*1.4:0;
   alarmCooldown=Math.max(0,alarmCooldown-dt);
