@@ -17,6 +17,14 @@ function fabricTexture(){
 function metalTexture(){
  return canvasTexture((c,w,h)=>{c.fillStyle='#343638';c.fillRect(0,0,w,h);for(let i=0;i<500;i++){c.fillStyle=i%2?'rgba(0,0,0,.12)':'rgba(220,210,190,.05)';c.fillRect(Math.random()*w,Math.random()*h,1,1)}});
 }
+function coatTexture(){
+ return canvasTexture((c,w,h)=>{
+  c.fillStyle='#17191b';c.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=3){c.fillStyle=x%2?'rgba(95,91,78,.12)':'rgba(0,0,0,.2)';c.fillRect(x,0,1,h);}
+  for(let i=0;i<60;i++){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*8,2+Math.random()*18);}
+  c.strokeStyle='rgba(120,112,94,.22)';c.lineWidth=2;c.beginPath();c.moveTo(w*.5,0);c.lineTo(w*.47,h);c.stroke();
+ });
+}
 export function buildTrain(scene){
  const mats={
   wall:new THREE.MeshStandardMaterial({color:0x51483c,roughness:.98,map:woodTexture()}),
