@@ -295,3 +295,18 @@
 .hide-overlay span{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);font-size:9px;letter-spacing:.38em;color:#9e8d70;text-shadow:0 2px 8px #000;opacity:.72;animation:holdBreath 4.8s ease-in-out infinite}
 #game.hiding .hide-overlay{opacity:1;visibility:visible}
 @keyframes holdBreath{0%,100%{opacity:.42}50%{opacity:.9}}
+
+/* Ticket inventory and the final quiet epilogue. */
+.inventory{position:absolute;z-index:5;right:5.5%;top:11.5%;padding:8px 11px;border:1px solid #a38a5b55;background:#070a0bbd;color:#c9b58d;font:9px 'Courier New',monospace;letter-spacing:.15em;opacity:0;transform:translateY(-5px);transition:opacity .35s,transform .35s;pointer-events:none}
+.inventory.visible{opacity:1;transform:translateY(0)}
+.ending{position:absolute;z-index:30;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(ellipse at center,#182024 0%,#090d10 56%,#020304 100%);color:#d7d0c2;opacity:0;visibility:hidden;transition:opacity 3s,visibility 3s}
+.ending.visible{opacity:1;visibility:visible}
+.ending-kicker{font:9px 'Courier New',monospace;letter-spacing:.38em;color:#a18b67;margin-bottom:34px}
+.ending h2{font:clamp(42px,8vw,86px) Georgia,serif;line-height:.94;letter-spacing:.09em;font-weight:400;margin:0;text-shadow:0 0 35px #a6b8b322}
+.ending h2 span{color:#a9b5ae}
+.ending p{font:13px/2 'Courier New',monospace;letter-spacing:.07em;color:#b7b6aa;margin:34px 0}
+.ending-rule{width:90px;height:1px;background:#a18b67;margin:0 0 20px}
+.ending small{font:9px 'Courier New',monospace;letter-spacing:.32em;color:#827d70}
+.ending button{margin-top:42px;padding:13px 20px;border:1px solid #8b7857;background:#171713;color:#d8c59e;font:10px 'Courier New',monospace;letter-spacing:.18em;cursor:pointer;transition:background .25s,border-color .25s}
+.ending button:hover{background:#30271b;border-color:#c9ad79}
+@media(max-width:560px){.inventory{top:10%;right:4%;font-size:8px}.ending p{font-size:11px}}

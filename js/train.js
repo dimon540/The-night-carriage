@@ -228,7 +228,7 @@ export function buildTrain(scene){
  conductor.position.set(0,0,1);conductor.rotation.y=Math.PI;scene.add(conductor);
  // Readable story props are canvas-painted, never loaded from image files.
  const noteTex=canvasTexture((c,w,h)=>{c.fillStyle='#c6b58f';c.fillRect(0,0,w,h);c.fillStyle='#473c2d';c.font='bold 17px monospace';c.fillText('НЕ ВЫХОДИ',18,42);c.fillText('В КОРИДОР',18,65);c.font='12px monospace';c.fillText('когда услышишь',18,102);c.fillText('щелчок компостера.',18,122);c.fillText('Ложись и не дыши.',18,162);for(let i=0;i<18;i++)c.fillRect(18,185+i*2,120+Math.random()*70,1)});
- const ticketTex=canvasTexture((c,w,h)=>{c.fillStyle='#c8b98e';c.fillRect(0,0,w,h);c.strokeStyle='#65563b';c.lineWidth=5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#403727';c.textAlign='center';c.font='bold 20px monospace';c.fillText('БИЛЕТ',w/2,48);c.font='13px monospace';c.fillText('04:17  /  НОЧЬ',w/2,82);c.fillText('БЕЗ ОБРАТНОГО ПУТИ',w/2,120);c.setLineDash([4,4]);c.beginPath();c.moveTo(14,145);c.lineTo(w-14,145);c.stroke()});
+ const ticketTexture=(destination)=>canvasTexture((c,w,h)=>{c.fillStyle='#c8b98e';c.fillRect(0,0,w,h);c.strokeStyle='#65563b';c.lineWidth=5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#403727';c.textAlign='center';c.font='bold 20px monospace';c.fillText('БИЛЕТ',w/2,43);c.font='12px monospace';c.fillText('04:17  /  НОЧЬ',w/2,75);c.font='bold 13px monospace';c.fillText(destination,w/2,113);c.setLineDash([4,4]);c.beginPath();c.moveTo(14,145);c.lineTo(w-14,145);c.stroke();c.font='10px monospace';c.fillText('ОДИН ПРОЕЗД',w/2,177)});
  const props=[];
  const makeProp=(texture,x,y,z,kind,label)=>{
   const mat=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});
@@ -237,19 +237,22 @@ export function buildTrain(scene){
   mesh.userData={kind,label,active:true};props.push(mesh);return mesh;
  };
  makeProp(noteTex,-1.25,.92,-13.5,'note','Старая записка');
- makeProp(ticketTex,0,.04,-9.3,'ticket','Станция: Память');
- makeProp(ticketTex,0,.04,-2.5,'ticket','Вагон: Последний');
- makeProp(ticketTex,0,.04,5.2,'ticket','Без обратного пути');
+ makeProp(ticketTexture('СТАНЦИЯ: ПАМЯТЬ'),0,.04,-9.3,'ticket','Станция: Память');
+ makeProp(ticketTexture('ВАГОН: ПОСЛЕДНИЙ'),0,.04,-2.5,'ticket','Вагон: Последний');
+ makeProp(ticketTexture('БЕЗ ОБРАТНОГО ПУТИ'),0,.04,5.2,'ticket','Без обратного пути');
  const clueTex=canvasTexture((c,w,h)=>{c.fillStyle='#b9aa88';c.fillRect(0,0,w,h);c.fillStyle='#463a29';c.font='bold 15px monospace';c.fillText('СЛУЖЕБНАЯ',14,34);c.fillText('ЗАПИСЬ',14,55);c.font='11px monospace';c.fillText('04:17',14,88);c.fillText('НЕ СЧИТАЙТЕ',14,119);c.fillText('ОСТАНОВКИ',14,138);});
  const clueA=makeProp(clueTex,1.25,.92,-5.2,'clue','Служебная запись');clueA.userData.message='На обороте служебной записи: «Если поезд остановится, не смотрите в окна. За стеклом иногда стоят те, кто уже вышел». Бумага пахнет табаком.';
  const clueB=makeProp(clueTex,-1.25,.92,8.8,'clue','Расписание');clueB.userData.message='Расписание исписано одним и тем же временем: 04:17. Напротив каждой станции кто-то поставил крест. Последняя строка: «Возвращение не предусмотрено».';
- // Physical ticket puncher: each collected ticket must be fed into the slot.
- const composter=box(.46,.82,.42,mats.metal,1.98,1.38,12.4,car);
- const composterFace=box(.025,.48,.31,mats.darkWood,1.735,1.42,12.4,car,false);
- const composterSlot=box(.035,.055,.23,mats.brass,1.71,1.57,12.4,car,false);
- const composterLever=box(.09,.24,.08,mats.brass,1.67,1.17,12.55,car,false);composterLever.rotation.z=-.28;
- const composterLabel=box(.025,.16,.28,mats.darkWood,1.71,1.86,12.4,car,false);
- composter.userData={kind:'composter',label:'Прокомпостировать билет',active:true};props.push(composter);
+ // Physical ticket puncher, bolted to the right wall and facing the corridor.
+ const composterGroup=new THREE.Group();composterGroup.position.set(1.98,1.38,12.4);car.add(composterGroup);
+ const composter=box(.46,.82,.42,mats.metal,0,0,0,composterGroup);
+ box(.025,.48,.31,mats.darkWood,-.245,.04,0,composterGroup,false);
+ box(.035,.055,.23,mats.brass,-.27,.19,0,composterGroup,false);
+ const composterLever=box(.09,.24,.08,mats.brass,-.285,-.21,.15,composterGroup,false);composterLever.rotation.z=-.28;
+ box(.025,.16,.28,mats.darkWood,-.245,.48,0,composterGroup,false);
+ const composterLights=[];
+ for(let i=0;i<3;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),new THREE.MeshStandardMaterial({color:0x342d20,emissive:0x090806,emissiveIntensity:.2}));lamp.position.set(-.29,.34,-.09+i*.09);composterGroup.add(lamp);composterLights.push(lamp);}
+ composter.userData={kind:'composter',label:'Прокомпостировать билет',active:true,lever:composterLever,lights:composterLights};props.push(composter);
  const hideSpots=[{x:-1.25,z:-12.1,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
  return {car,snow,outsideWorld,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 

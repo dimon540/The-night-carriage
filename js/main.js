@@ -20,6 +20,9 @@ const sensitivityValue=document.querySelector('#look-value');
 if(sensitivityInput){sensitivityInput.addEventListener('input',()=>{lookSensitivity=Number(sensitivityInput.value)*.00015;sensitivityValue.textContent=Number(sensitivityInput.value)<7?'НИЗКАЯ':Number(sensitivityInput.value)>13?'ВЫСОКАЯ':'СРЕДНЯЯ';});}
 const clock=document.querySelector('#clock');
 const objective=document.querySelector('#objective');
+const inventory=document.querySelector('#inventory');
+const ending=document.querySelector('#ending');
+const endingRestart=document.querySelector('#ending-restart');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d13);
 scene.fog=new THREE.FogExp2(0x15191b,.048);
@@ -122,13 +125,18 @@ const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,act=1,tickets=0,composterCount=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 let hideHold=0,patrolSurvived=false,conductorFootstepTimer=1.4;
-let finaleECG=null,finaleECGClock=0;
+let finaleECG=null,finaleECGClock=0,finaleElapsed=0,finaleBeatOne=false,finaleBeatTwo=false,endingShown=false;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
 let respawnGrace=0,actStartedAt=0;
 let scareBusy=false,scareOneDone=false;
 function triggerScare(caption='ВАШ БИЛЕТ ПРОСРОЧЕН'){
  if(scareBusy||!active)return;scareBusy=true;scareOverlay.querySelector('.scare-caption').textContent=caption;scareOverlay.classList.add('active');audio.scare();
  window.setTimeout(()=>{scareOverlay.classList.remove('active');scareBusy=false;},620);
+}
+function refreshInventory(){
+ if(!inventory)return;
+ inventory.textContent=`БИЛЕТЫ ${tickets}/3   ·   ПРОКОЛЫ ${composterCount}/3`;
+ inventory.classList.toggle('visible',tickets>0);
 }
 function nearestAction(){
  if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
@@ -139,8 +147,9 @@ function nearestAction(){
 }
 function interact(){
  if(hiding){hiding=false;hideHold=0;gameRoot.classList.remove('hiding');player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
- if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&composterCount>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');objective.textContent='АКТ IV — НАЙДИТЕ КЛЮЧ ОТ ХВОСТОВОГО ТАМБУРА';return;}if(!conductorUnlocked){story.say(composterCount<3?'Дверь заперта. На табличке: «Сначала предъявите три билета компостеру».':'Дверь купе проводника заперта.');return;}}
+ if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&composterCount>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');objective.textContent='АКТ IV — ОТКРОЙТЕ ХВОСТОВОЙ ТАМБУР';return;}if(!conductorUnlocked){story.say(composterCount<3?'Дверь заперта. На табличке: «Сначала предъявите три билета компостеру».':'Дверь купе проводника заперта.');return;}}
  if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь. Контролёр — это борьба вашего сердца за ещё один удар.',16);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';audio.heartbeat();
+  finaleElapsed=0;finaleBeatOne=false;finaleBeatTwo=false;endingShown=false;ending?.classList.remove('visible');
   car.visible=false;conductor.visible=false;outsideWorld.visible=false;snow.visible=false;hiding=false;crouched=false;gameRoot.classList.remove('hiding');player.height=1.62;player.pitch=0;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,5,24);ambient.intensity=1.4;moon.intensity=.15;
   const white=new THREE.MeshStandardMaterial({color:0xe6e4dc,roughness:.9}),wallMat=new THREE.MeshStandardMaterial({color:0xd7d8d2,roughness:.96}),steel=new THREE.MeshStandardMaterial({color:0x9ca3a6,metalness:.7,roughness:.4}),screen=new THREE.MeshBasicMaterial({color:0x06120e}),glass=new THREE.MeshBasicMaterial({color:0xcbdde0});
   // A compact hospital room replaces the carriage around the player.
@@ -152,12 +161,12 @@ function interact(){
   const windowGlass=new THREE.Mesh(new THREE.PlaneGeometry(3.8,2.1),glass);windowGlass.position.set(-3.2,2.8,7.86);scene.add(windowGlass);
   for(const x of [-5.2,-1.2]){const curtain=new THREE.Mesh(new THREE.BoxGeometry(.18,2.5,.16),new THREE.MeshStandardMaterial({color:0x9daeb0,roughness:1}));curtain.position.set(x,2.65,7.65);scene.add(curtain);}
   const ceilingLamp=new THREE.Mesh(new THREE.BoxGeometry(1.7,.08,.55),new THREE.MeshBasicMaterial({color:0xffffff}));ceilingLamp.position.set(0,4.72,-1);scene.add(ceilingLamp);
-  const bed=new THREE.Group();const mattress=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.1),white);mattress.position.y=.8;bed.add(mattress);const sheet=new THREE.Mesh(new THREE.BoxGeometry(2.28,.09,2.25),new THREE.MeshStandardMaterial({color:0xbfc9c8,roughness:1}));sheet.position.set(0,1,-.15);bed.add(sheet);const pillow=new THREE.Mesh(new THREE.BoxGeometry(.92,.16,.62),white);pillow.position.set(0,1.03,-1.12);bed.add(pillow);const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.12,3.2),steel);frame.position.y=.58;bed.add(frame);for(const x of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),steel);leg.position.set(x,.3,1.3);bed.add(leg);const rail=new THREE.Mesh(new THREE.BoxGeometry(.06,.72,2.5),steel);rail.position.set(x*1.2,1.2,0);bed.add(rail);}bed.position.set(-1,0,-1);scene.add(bed);
-  const monitor=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),steel);monitor.add(body);const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.42),screen);display.position.set(0,.2,.181);monitor.add(display);monitor.position.set(1.35,1.25,-2.1);scene.add(monitor);
+  const bed=new THREE.Group();const mattress=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.1),white);mattress.position.y=.8;bed.add(mattress);const sheet=new THREE.Mesh(new THREE.BoxGeometry(2.28,.09,2.25),new THREE.MeshStandardMaterial({color:0xbfc9c8,roughness:1}));sheet.position.set(0,1,-.15);bed.add(sheet);const pillow=new THREE.Mesh(new THREE.BoxGeometry(.92,.16,.62),white);pillow.position.set(0,1.03,-1.12);bed.add(pillow);const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.12,3.2),steel);frame.position.y=.58;bed.add(frame);for(const x of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),steel);leg.position.set(x,.3,1.3);bed.add(leg);const rail=new THREE.Mesh(new THREE.BoxGeometry(.06,.72,2.5),steel);rail.position.set(x*1.2,1.2,0);bed.add(rail);}bed.position.set(-1.65,0,.35);scene.add(bed);
+  const monitor=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),steel);monitor.add(body);const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.42),screen);display.position.set(0,.2,.181);monitor.add(display);monitor.position.set(1.35,1.25,-2.1);monitor.rotation.y=Math.PI;scene.add(monitor);
   const points=[];for(let i=0;i<24;i++){const x=-.34+i*.03;points.push(new THREE.Vector3(x,0,.19));}finaleECG=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x5cff9b}));monitor.add(finaleECG);
   const ivStand=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,2.5,6),steel);pole.position.y=1.25;ivStand.add(pole);const hook=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,5,12,Math.PI),steel);hook.position.y=2.45;ivStand.add(hook);const bag=new THREE.Mesh(new THREE.BoxGeometry(.28,.42,.12),new THREE.MeshBasicMaterial({color:0xc6d8d5,transparent:true,opacity:.75}));bag.position.set(.12,2.05,0);ivStand.add(bag);ivStand.position.set(-2.9,0,-1.4);scene.add(ivStand);
   const cabinet=new THREE.Mesh(new THREE.BoxGeometry(.75,.85,.65),steel);cabinet.position.set(2.8,.42,-1.4);scene.add(cabinet);
-  const glow=new THREE.PointLight(0xffffff,2.2,12);glow.position.set(0,3.8,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;finaleECGClock=0;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
+  const glow=new THREE.PointLight(0xffffff,2.2,12);glow.position.set(0,3.8,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;finaleECGClock=0;objective.textContent='АКТ V — СЛУШАЙТЕ СИГНАЛ';return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;hideHold=0;gameRoot.classList.add('hiding');player.height=.82;story.say('Вы затаились. Сквозь узкую щель виден только пол коридора. Не шевелитесь.');return;}
  const obj=action.object;
@@ -166,11 +175,14 @@ function interact(){
   if(composterCount>=tickets||composterCount>=3){story.say('Все найденные билеты уже прокомпостированы.');return;}
   composterCount++;audio.composterClick();
   story.say(['Билет входит с сопротивлением. На нём проступает дата: 04:17.','Второй прокол. Изнутри машины доносится тихий стук, будто кто-то отвечает.','Третий билет исчезает в щели. Компостер сам закрывает заслонку.'][composterCount-1],7);
-  if(composterCount===3){objective.textContent='АКТ IV — ИДИТЕ К КУПЕ ПРОВОДНИКА';story.say('Три билета приняты. В глубине вагона щёлкает замок купе проводника.',8);}
+  if(obj.userData.lever)obj.userData.lever.rotation.z=-.28-composterCount*.48;
+  if(obj.userData.lights&&obj.userData.lights[composterCount-1]){const lamp=obj.userData.lights[composterCount-1];lamp.material.color.setHex(0x9be0a1);lamp.material.emissive.setHex(0x2b8b42);lamp.material.emissiveIntensity=1.8;}
+  refreshInventory();
+  if(composterCount===3){objective.textContent='АКТ IV — ВЕРНИТЕСЬ К КУПЕ ПРОВОДНИКА';story.say('Три билета приняты. В глубине вагона щёлкает замок купе проводника.',8);}
   return;
  }
  obj.userData.active=false;obj.visible=false;
- if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3&&patrolSurvived){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}else if(tickets===3){story.say('Три билета собраны. Но шаги всё ещё рядом. Сначала переждите обход в укрытии.');}}
+ if(obj.userData.kind==='ticket'){tickets++;refreshInventory();story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3&&patrolSurvived){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}else if(tickets===3){story.say('Три билета собраны. Но шаги всё ещё рядом. Сначала переждите обход в укрытии.');}}
  else if(obj.userData.kind==='note'){audio.paper();if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — СПРЯЧЬТЕСЬ И ПЕРЕЖДИТЕ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Найдите нижнюю полку, спрячьтесь и переждите шаги.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
  else if(obj.userData.kind==='clue'){audio.paper();story.say(obj.userData.message,9);}
  else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
@@ -227,6 +239,7 @@ function begin(){
  runOpeningCinematic();
 }
 startButton.addEventListener('click',begin);
+endingRestart?.addEventListener('click',()=>window.location.reload());
 cinemaSkip.addEventListener('click',finishOpening);
 function requestLookLock(){
  if(!active||locked||cinematic.classList.contains('active'))return;
@@ -324,7 +337,7 @@ function animate(now){
   if(moving&&!hiding&&footstepTimer<=0){audio.footsteps(crouched);footstepTimer=crouched ? .68 : ((keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .30 : .43);}
   if(!moving)footstepTimer=Math.min(footstepTimer,.12);
   if(act===2&&elapsed-actStartedAt>18&&!hiding&&conductorState==='patrol'&&player.z>-10){story.say('Лампы над головой гаснут одна за другой. Из динамика доносится неразборчивое объявление: «Пассажиру без билета… оставаться на месте».',9);actStartedAt=elapsed+9999;}
-  if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника.',10);objective.textContent='АКТ IV — ДОБЕРИТЕСЬ ДО КУПЕ ПРОВОДНИКА';}
+  if(act===3&&tickets===3&&player.z>8){act=4;actStartedAt=elapsed;story.say('АКТ IV — ОСТАНОВКА. Колёса скрежещут. Поезд замирает посреди снежного поля. За окнами перестают падать снежинки. Контролёр ждёт у двери проводника. Но сначала — старый компостер у хвостовой двери.',10);objective.textContent='АКТ IV — ПРОКОМПОСТИРУЙТЕ ТРИ БИЛЕТА';}
   conductor.visible=act>=2&&!finale;
   conductorLight.intensity=conductorState==='chase'?7.2:4.2+Math.sin(elapsed*2.1)*.7;
   alarmCooldown=Math.max(0,alarmCooldown-dt);
@@ -381,7 +394,7 @@ function animate(now){
     if(!story.element.classList.contains('visible'))story.say('Фонарь приближается. Контролёр идёт прямо на вас!',3);
    }
   }
-  if(act===4&&player.z>16.5)objective.textContent='НАЙДИТЕ КЛЮЧ ОТ ХВОСТОВОГО ТАМБУРА';
+
   const action=nearestAction();prompt.textContent=action?action.label:'';
   story.update(dt);
   const sway=Math.sin(elapsed*2.7)*.012+Math.sin(elapsed*5.4)*.004;
@@ -396,6 +409,12 @@ function animate(now){
   // Subtle instability: the carriage breathes, but never shakes continuously.
   const pressure=act>=2&&!finale&&conductorState!=='patrol'?1:0;
   camera.rotation.z=Math.sin(elapsed*1.7)*.0015+pressure*Math.sin(elapsed*8)*.0025;
+  if(finale){
+   finaleElapsed+=dt;
+   if(finaleElapsed>7&&!finaleBeatOne){finaleBeatOne=true;story.say('Стук колёс постепенно исчезает. Вы больше не чувствуете движения поезда.',7);}
+   if(finaleElapsed>15&&!finaleBeatTwo){finaleBeatTwo=true;story.say('На мониторе остаётся только одна зелёная линия. За дверью кто-то тихо произносит: «04:17».',8);}
+   if(finaleElapsed>25&&!endingShown){endingShown=true;ending?.classList.add('visible');active=false;keys.clear();audio.fadeOut(5);}
+  }
   if(finaleECG){
    finaleECGClock+=dt;
    const values=[0,0,0,.012,.025,.012,0,-.025,.20,-.13,.02,0,0,.018,.035,.018,0,0,0,0,0,0,0,0];
