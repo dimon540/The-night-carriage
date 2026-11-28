@@ -16,7 +16,7 @@ const cinemaLine=document.querySelector('#cinema-line');
 const cinemaSkip=document.querySelector('#cinema-skip');
 const sensitivityInput=document.querySelector('#look-sensitivity');
 const sensitivityValue=document.querySelector('#look-value');
-if(sensitivityInput){sensitivityInput.addEventListener('input',()=>{lookSensitivity=Number(sensitivityInput.value)*.0001;sensitivityValue.textContent=Number(sensitivityInput.value)<7?'НИЗКАЯ':Number(sensitivityInput.value)>13?'ВЫСОКАЯ':'СРЕДНЯЯ';});}
+if(sensitivityInput){sensitivityInput.addEventListener('input',()=>{lookSensitivity=Number(sensitivityInput.value)*.00015;sensitivityValue.textContent=Number(sensitivityInput.value)<7?'НИЗКАЯ':Number(sensitivityInput.value)>13?'ВЫСОКАЯ':'СРЕДНЯЯ';});}
 const clock=document.querySelector('#clock');
 const objective=document.querySelector('#objective');
 const scene=new THREE.Scene();
@@ -39,7 +39,7 @@ const audio=new AudioEngine();
 
 const keys=new Set();
 const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),height:1.62};
-let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0,lookSensitivity=.0009,lastPointerX=null,lastPointerY=null,pressureTimer=10,pressureCooldown=0;
+let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0,lookSensitivity=.00135,lastPointerX=null,lastPointerY=null,pressureTimer=10,pressureCooldown=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
@@ -91,7 +91,7 @@ function finishOpening(){
  cinematic.setAttribute('aria-hidden','true');
  crosshair.style.display='block';active=true;
  story.say('Вы просыпаетесь на полустанке. За окном — снег и чёрные деревья. Часы показывают 04:17.',7);
- // Pointer lock is optional: trackpad users can look around with ordinary cursor movement.
+ // The camera is controlled only while the game canvas owns the pointer.
  lastPointerX=null;lastPointerY=null;
 }
 function runOpeningCinematic(){
@@ -119,14 +119,46 @@ function begin(){
 }
 startButton.addEventListener('click',begin);
 cinemaSkip.addEventListener('click',finishOpening);
-resumeButton.addEventListener('click',()=>{setPaused(false);lastPointerX=null;lastPointerY=null});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;});
+function requestLookLock(){
+ if(!active||cinematic.classList.contains('active'))return;
+ if(renderer.domElement.requestPointerLock){
+  try{const request=renderer.domElement.requestPointerLock();if(request&&request.catch)request.catch(()=>{locked=false;});}
+  catch(_){locked=false;}
+ }
+}
+renderer.domElement.addEventListener('click',requestLookLock);
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+let dragLooking=false;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!active||cinematic.classList.contains('active')||e.button!==0)return;
+ dragLooking=true;lastPointerX=e.clientX;lastPointerY=e.clientY;
+ if(renderer.domElement.setPointerCapture){try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}}
+ requestLookLock();
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+ dragLooking=false;
+ if(renderer.domElement.hasPointerCapture&&renderer.domElement.hasPointerCapture(e.pointerId)){try{renderer.domElement.releasePointerCapture(e.pointerId);}catch(_){}}
+});
+renderer.domElement.addEventListener('pointercancel',()=>{dragLooking=false;lastPointerX=null;lastPointerY=null;});
+document.addEventListener('pointerlockchange',()=>{
+ const wasLocked=locked;
+ locked=document.pointerLockElement===renderer.domElement;
+ if(locked){lastPointerX=null;lastPointerY=null;}
+ else if(wasLocked&&active){setPaused(true);}
+});
 document.addEventListener('mousemove',e=>{
- if(!active||cinematic.classList.contains('active')){lastPointerX=e.clientX;lastPointerY=e.clientY;return;}
- if(locked){player.yaw-=e.movementX*lookSensitivity;player.pitch=clamp(player.pitch-e.movementY*lookSensitivity*.78,-.72,.72);return;}
+ if(!active||cinematic.classList.contains('active'))return;
+ if(locked){
+  player.yaw-=e.movementX*lookSensitivity;
+  player.pitch=clamp(player.pitch-e.movementY*lookSensitivity*.78,-.72,.72);
+ }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!active||locked||!dragLooking||cinematic.classList.contains('active'))return;
  if(lastPointerX!==null&&lastPointerY!==null){
-  const dx=clamp(e.clientX-lastPointerX,-70,70),dy=clamp(e.clientY-lastPointerY,-70,70);
-  player.yaw-=dx*lookSensitivity;player.pitch=clamp(player.pitch-dy*lookSensitivity*.78,-.72,.72);
+  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;
+  player.yaw-=dx*lookSensitivity;
+  player.pitch=clamp(player.pitch-dy*lookSensitivity*.78,-.72,.72);
  }
  lastPointerX=e.clientX;lastPointerY=e.clientY;
 });
