@@ -97,20 +97,23 @@ function finishOpening(){
 function runOpeningCinematic(){
  cinematic.classList.add('active','phase-1');cinematic.setAttribute('aria-hidden','false');
  const beats=[
-  [300,'В расписании этой станции не было.'],
-  [3600,'Но поезд остановился. И двери открылись сами.'],
-  [7200,'В вагоне пахло мокрой шерстью, железом и чужим табаком.'],
-  [10800,'Из темноты донёсся щелчок компостера.'],
-  [13700,'Кто-то уже знал, что вы проснулись.']
+  [250,'04:17. Станция не значилась ни в одном расписании.'],
+  [3900,'Снег шёл горизонтально. На платформе не было ни одного следа.'],
+  [7600,'Поезд остановился без тормозного скрежета. Двери открылись сами.'],
+  [11100,'В вагоне горела одна лампа. Остальные будто давно перегорели.'],
+  [14600,'В конце коридора стоял человек. Фонарь был направлен в пол.'],
+  [18100,'Когда вы моргнули, он оказался ближе.']
  ];
  beats.forEach(([delay,line],index)=>openingTimers.push(setTimeout(()=>{
   cinemaLine.textContent=line;
-  cinematic.classList.remove('phase-1','phase-2','phase-3');
-  cinematic.classList.add(index<2?'phase-1':index<4?'phase-2':'phase-3');
-  if(index===1)audio.carriageCreak();
-  if(index===3){audio.distantKnock();setTimeout(()=>audio.composterClick(),420);}
+  cinematic.classList.remove('phase-1','phase-2','phase-3','phase-4','phase-5');
+  cinematic.classList.add(index===0?'phase-1':index===1?'phase-2':index===2||index===3?'phase-3':index===4?'phase-4':'phase-5');
+  if(index===1)audio.distantKnock();
+  if(index===2)audio.carriageCreak();
+  if(index===4){audio.composterClick();audio.conductorSteps(4);}
+  if(index===5){audio.tensionHit();audio.distantKnock();}
  },delay)));
- openingTimers.push(setTimeout(finishOpening,16900));
+ openingTimers.push(setTimeout(finishOpening,21800));
 }
 function begin(){
  if(active||cinematic.classList.contains('active'))return;

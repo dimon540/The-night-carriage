@@ -128,3 +128,111 @@
 .menu-copy button:hover:after{left:130%}
 @keyframes headlightPulse{0%,100%{opacity:.35}45%{opacity:.9}52%{opacity:.2}58%{opacity:.7}}
 @media(max-width:560px){.look-setting{font-size:7px}}
+
+
+/* --- 04:17 visual direction: a station with depth, not a poster --- */
+.intro{background:#05080a!important}
+.menu-atmosphere{background:
+ radial-gradient(ellipse at 74% 58%,#9a79502b 0,transparent 28%),
+ linear-gradient(180deg,#080e13 0%,#10171a 48%,#080b0d 100%)!important}
+.menu-window{opacity:.7;filter:blur(1px)}
+.menu-window:before{background:
+ linear-gradient(90deg,#080c0f 0%,#080c0f 8%,transparent 42%),
+ linear-gradient(0deg,#070a0c 0%,transparent 28%,transparent 72%,#070a0c 100%)!important}
+.menu-layout{grid-template-columns:minmax(390px,.78fr) 1.22fr!important;width:min(1540px,96vw)!important}
+.menu-copy{padding-left:clamp(12px,3vw,48px)!important}
+.menu-copy h1{font-size:clamp(58px,7.2vw,112px)!important;letter-spacing:.015em!important}
+.menu-kicker{margin-top:clamp(24px,5vh,58px)!important}
+.menu-art{isolation:isolate;overflow:visible}
+.menu-art:before{content:"";position:absolute;inset:5% -8% 4% -2%;z-index:-1;
+ background:radial-gradient(ellipse at 60% 60%,#c09a6330,transparent 43%),
+ linear-gradient(180deg,transparent 0 55%,#030506aa 100%)}
+.menu-train{position:relative;z-index:2;width:112%;max-width:850px;transform-origin:56% 68%;
+ filter:drop-shadow(0 28px 30px #000)!important}
+.station-depth{position:absolute;inset:0;z-index:1;overflow:hidden;perspective:500px}
+.station-roof{position:absolute;left:4%;right:-10%;top:9%;height:33%;
+ background:repeating-linear-gradient(90deg,#27303500 0 8%,#87909514 8.2% 8.5%,transparent 8.8% 16%),
+ linear-gradient(180deg,#1a252b,#080d11 78%);clip-path:polygon(12% 0,100% 0,84% 100%,0 100%);opacity:.7}
+.station-platform{position:absolute;left:-12%;right:-8%;bottom:8%;height:34%;
+ background:linear-gradient(174deg,#30302c 0%,#171b1b 28%,#080b0c 75%);
+ clip-path:polygon(25% 0,100% 10%,100% 100%,0 100%)}
+.station-rails{position:absolute;left:12%;right:-20%;bottom:0;height:28%;
+ background:repeating-linear-gradient(174deg,transparent 0 18px,#8d795b38 19px 21px,transparent 22px 38px);
+ transform:skewY(-9deg);opacity:.75}
+.station-clock{position:absolute;z-index:2;top:12%;left:18%;width:76px;height:76px;border:2px solid #9e8058;
+ border-radius:50%;display:grid;place-items:center;color:#d8bd8d;font:18px Georgia,serif;
+ background:radial-gradient(circle,#1b201f,#080b0d 72%);box-shadow:0 0 24px #d3a45a28, inset 0 0 18px #000}
+.station-clock span{color:#bd9257;animation:clockBlink 1s steps(2,end) infinite}
+.station-lamp{position:absolute;z-index:2;top:35%;width:5px;height:5px;border-radius:50%;background:#ffe1a4;
+ box-shadow:0 0 8px 4px #e7b66b88,0 0 42px 18px #d9a65a2b;animation:stationLamp 5s infinite}
+.lamp-one{left:15%}.lamp-two{right:14%;top:28%;animation-delay:2.4s}
+.station-window{position:absolute;z-index:1;right:18%;top:25%;width:17%;height:24%;
+ border:5px solid #171d1e;background:linear-gradient(145deg,#d5a75c55,#131b1e 58%,#070a0c);
+ box-shadow:0 0 28px #d5a45a20,inset 0 0 25px #000}
+.station-window i{position:absolute;inset:8px;border:1px solid #92744d55}
+.station-window b{position:absolute;right:22%;bottom:0;width:25%;height:83%;
+ background:linear-gradient(#090b0c,#15191a);clip-path:polygon(35% 0,65% 0,76% 22%,100% 100%,0 100%,24% 22%)}
+.station-conductor{position:absolute;z-index:3;right:25%;top:29%;width:30px;height:110px;
+ opacity:0;filter:blur(.4px);animation:conductorReveal 17s ease-in-out infinite}
+.station-conductor:before{content:"";position:absolute;top:0;left:8px;width:16px;height:19px;border-radius:45% 45% 30% 30%;background:#030506}
+.station-conductor i{position:absolute;top:17px;left:0;width:30px;height:92px;
+ background:linear-gradient(90deg,#030506,#171b1c 48%,#030506);clip-path:polygon(32% 0,68% 0,82% 17%,100% 100%,0 100%,18% 17%)}
+.station-conductor b{position:absolute;top:6px;left:13px;width:4px;height:4px;background:#d4a45e;
+ box-shadow:0 0 13px 6px #d4a45e88}
+.station-fog{position:absolute;z-index:4;left:-20%;right:-20%;height:35%;bottom:14%;background:#aeb8ba0b;filter:blur(16px)}
+.fog-one{animation:fogDrift 13s linear infinite}.fog-two{bottom:27%;opacity:.5;animation:fogDrift 19s linear infinite reverse}
+.station-snow{position:absolute;z-index:5;inset:-15%;pointer-events:none;opacity:.6;
+ background-image:radial-gradient(2px 2px at 11% 18%,#e5e5dfaa 50%,transparent 60%),radial-gradient(1px 1px at 38% 70%,#e5e5dfaa 50%,transparent 60%),radial-gradient(2px 2px at 76% 35%,#e5e5dfaa 50%,transparent 60%),radial-gradient(1px 1px at 88% 82%,#e5e5dfaa 50%,transparent 60%);
+ background-size:170px 150px;animation:stationSnow 7s linear infinite}
+@keyframes stationSnow{to{transform:translate3d(-45px,90px,0)}}
+@keyframes fogDrift{0%{transform:translateX(-8%) scaleY(.8)}50%{transform:translateX(8%) scaleY(1.1)}100%{transform:translateX(-8%) scaleY(.8)}}
+@keyframes stationLamp{0%,43%,48%,100%{opacity:.8}45%,47%{opacity:.12}}
+@keyframes clockBlink{50%{opacity:.25}}
+@keyframes conductorReveal{0%,37%,48%,100%{opacity:0;transform:translateY(5px)}40%,46%{opacity:.9;transform:translateY(0)}}
+.menu-art-caption{z-index:6;text-shadow:0 2px 9px #000}
+.menu-copy button{height:58px!important;letter-spacing:.24em!important}
+.menu-ticket{background:linear-gradient(90deg,#0b0e0dbb,#10131277)}
+.cinematic{background:#020405!important}
+.cinema-shot{inset:-8%;transition:opacity 1.8s ease,transform 12s linear;will-change:transform}
+.cinema-shot.station{background:
+ radial-gradient(ellipse at 52% 67%,#b58b4a22 0,transparent 18%),
+ linear-gradient(180deg,#090f14 0 38%,#252827 39%,#080b0c 100%)}
+.cinema-shot.station:before{content:"";position:absolute;left:8%;right:8%;top:15%;height:43%;
+ background:repeating-linear-gradient(90deg,transparent 0 12%,#c1c8c51a 12.2% 12.5%,transparent 12.8% 24%),
+ linear-gradient(180deg,#121b20,#070a0c);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.cinema-shot.station:after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
+ background:linear-gradient(176deg,#373632,#111516 45%,#030405);clip-path:polygon(0 0,100% 15%,100% 100%,0 100%)}
+.cinema-shot.carriage{background:
+ repeating-linear-gradient(90deg,transparent 0 14%,#9c865c20 14.2% 14.5%,transparent 14.8% 28%),
+ linear-gradient(90deg,#030607 0%,#172022 22%,#080b0c 50%,#172022 78%,#030607 100%)}
+.cinema-shot.carriage:before{content:"";position:absolute;left:12%;right:12%;top:9%;bottom:12%;
+ border:2px solid #71604755;background:repeating-linear-gradient(0deg,transparent 0 20%,#b18d5520 20.3% 20.7%,transparent 21% 40%);
+ box-shadow:inset 0 0 90px #000}
+.cinematic.phase-1 .station{opacity:1;transform:scale(1.04) translateY(0)}
+.cinematic.phase-2 .station{opacity:1;transform:scale(1.18) translateY(-2%)}
+.cinematic.phase-3 .carriage{opacity:1;transform:scale(1.02)}
+.cinematic.phase-4 .cinema-shadow{opacity:1;transform:scale(1.05)}
+.cinematic.phase-5 .carriage{opacity:.7;transform:scale(1.12)}
+.cinematic.phase-5 .cinema-shadow{opacity:.35}
+.cinema-shadow{transition:opacity 1.2s,transform 5s}
+.cinema-shadow:before{animation:shadowBreath 6s ease-in-out infinite}
+@keyframes shadowBreath{0%,100%{transform:scaleX(1);filter:brightness(.8)}50%{transform:scaleX(1.08);filter:brightness(1.2)}}
+.cinema-copy p{transition:opacity .6s}
+.cinema-meta{letter-spacing:.28em}
+@media(max-width:900px){
+ .menu-layout{display:block!important;padding:7vh 0 8vh!important}
+ .menu-copy{max-width:650px;margin:auto}
+ .menu-art{right:-10%!important;width:75%!important;bottom:0!important;opacity:.55!important}
+ .station-clock{width:55px;height:55px;font-size:14px}
+}
+@media(max-width:560px){
+ .menu-art{right:-25%!important;width:100%!important;opacity:.34!important}
+ .menu-kicker{font-size:7px!important;letter-spacing:.14em!important}
+ .menu-copy h1{font-size:clamp(50px,15vw,70px)!important}
+ .menu-ticket div{padding:9px 6px!important}
+ .menu-ticket small{font-size:6px!important}
+ .menu-ticket b{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .station-snow,.station-fog,.station-lamp,.station-conductor,.station-clock span{animation:none!important}
+}
