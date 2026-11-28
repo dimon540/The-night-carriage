@@ -25,7 +25,7 @@ renderer.toneMappingExposure=.8;
 viewport.appendChild(renderer.domElement);
 const ambient=new THREE.AmbientLight(0x89909b,.23);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
-const {car,snow,props,hideSpots}=buildTrain(scene);
+const {car,snow,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
 
 const keys=new Set();
@@ -33,7 +33,7 @@ const player={x:0,z:-16.8,yaw:0,pitch:0,velocity: new THREE.Vector3(),height:1.6
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0;
 const bounds={x:2.05,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
-let hiding=false,crouched=false,dialogueUntil=0;
+let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 function nearestAction(){
  if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
  let best=null,bestD=2.15;
@@ -43,10 +43,13 @@ function nearestAction(){
 }
 function interact(){
  if(hiding){hiding=false;player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
+ if(Math.abs(player.z-1.8)<1.7&&player.x>1.15){if(tickets>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');return;}if(!conductorUnlocked){story.say('Дверь купе проводника заперта. На табличке выцарапано: «Три прокола».');return;}}
+ if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь.',12);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;player.height=.82;story.say('Вы затаились. Слышно только, как колёса бьют по стыкам рельсов.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
- if(obj.userData.kind==='note')story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');
+ if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');if(tickets===3)story.say('Три билета. На каждом прокол от старого компостера. Купе проводника — дальше по вагону.');}
+ else if(obj.userData.kind==='note')story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');
  else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -84,6 +87,16 @@ function animate(now){
  const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
  if(active){
   const moving=hiding?false:move(dt);
+  if(act===1&&player.z>-11){act=2;story.say('АКТ II — ПЕРВЫЙ ОБХОД. Из темноты доносится сухой щелчок компостера. Потом — шаги. Не стойте в проходе.',8);objective.textContent='АКТ II — ПЕРВЫЙ ОБХОД';}
+  if(act===2&&player.z>-3){act=3;story.say('АКТ III — БИЛЕТЫ. Половина ламп гаснет. Найдите три билета. Не позволяйте фонарю остановиться на вас.',8);objective.textContent='АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';}
+  if(act===3&&player.z>10&&tickets===3){act=4;story.say('АКТ IV — ОСТАНОВКА. Поезд замедляется. Снег за окнами замирает. Контролёр ждёт у двери проводника. Пригнитесь и не шумите.',8);objective.textContent='АКТ IV — ДОБЕРИТЕСЬ ДО КУПЕ ПРОВОДНИКА';}
+  if(act===3&&player.z>10&&tickets<3){objective.textContent='АКТ III — ОСТАЛОСЬ БИЛЕТОВ: '+(3-tickets);}
+  const patrolZ=-4+Math.sin(elapsed*.22)*8;conductor.position.z=patrolZ;conductor.position.x=Math.sin(elapsed*.31)*.24;conductor.rotation.y=Math.PI+Math.sin(elapsed*.3)*.18;
+  conductorLight.intensity=4.2+Math.sin(elapsed*2.1)*.7;
+  const threat=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
+  alarmCooldown=Math.max(0,alarmCooldown-dt);
+  if(threat<3.2&&!hiding&&!crouched&&alarmCooldown===0&&act>=2&&!finale){alarmCooldown=8;story.say('Фонарь скользит по стене. Контролёр повернул циферблат в вашу сторону. Ложитесь и не дышите.',5);}
+  if(act===4&&player.z>16.5)objective.textContent='НАЙДИТЕ КЛЮЧ ОТ ХВОСТОВОГО ТАМБУРА';
   const action=nearestAction();prompt.textContent=action?action.label:'';
   if(Date.now()>dialogueUntil)story.update(dt);
   const sway=Math.sin(elapsed*2.7)*.012+Math.sin(elapsed*5.4)*.004;
