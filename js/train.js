@@ -56,7 +56,7 @@ export function buildTrain(scene){
   ceiling:new THREE.MeshStandardMaterial({color:0x242321,roughness:1}),
   fabric:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,map:fabricTexture()}),
   brass:new THREE.MeshStandardMaterial({color:0x8a7047,metalness:.65,roughness:.45}),
-  glass:new THREE.MeshStandardMaterial({color:0x111a20,roughness:.2,metalness:.1,emissive:0x07121b,emissiveIntensity:.5}),
+  glass:new THREE.MeshBasicMaterial({color:0x8ba6b4,transparent:true,opacity:.10,depthWrite:false}),
   metal:new THREE.MeshStandardMaterial({color:0x414346,metalness:.7,roughness:.65,map:metalTexture()}),
   lamp:new THREE.MeshStandardMaterial({color:0xd6b36e,emissive:0xc18c36,emissiveIntensity:1.8})
  };
@@ -64,8 +64,21 @@ export function buildTrain(scene){
  // Long narrow passenger carriage: z=-18 is the sleeping end, z=+18 is the vestibule.
  box(4.8,.22,38,mats.floor,0,0,0,car);
  box(4.8,.25,38,mats.ceiling,0,3.35,0,car,false);
- box(.18,3.35,38,mats.wall,-2.4,1.67,0,car);
- box(.18,3.35,38,mats.wall,2.4,1.67,0,car);
+ // Window openings are real gaps in the side walls, not dark panes pasted over solid timber.
+ const windowCenters=[-15,-7.5,0,7.5,15],windowWidth=1.75,windowBottom=1.62,windowTop=2.82;
+ for(const side of [-1,1]){
+  let cursor=-19;
+  for(const center of windowCenters){
+   const left=center-windowWidth/2,right=center+windowWidth/2;
+   const span=left-cursor;
+   if(span>0)box(.18,3.35,span,mats.wall,side*2.4,1.675,cursor+span/2,car);
+   box(.18,windowBottom,windowWidth,mats.wall,side*2.4,windowBottom/2,center,car);
+   box(.18,3.35-windowTop,windowWidth,mats.wall,side*2.4,windowTop+(3.35-windowTop)/2,center,car);
+   cursor=right;
+  }
+  const span=19-cursor;
+  if(span>0)box(.18,3.35,span,mats.wall,side*2.4,1.675,cursor+span/2,car);
+ }
  // Authentic aged passenger-carriage finish: timber wainscot, inset panels and brass trim.
  for(const side of [-1,1]){
   for(let z=-17;z<=17;z+=2.8){
@@ -109,7 +122,7 @@ export function buildTrain(scene){
  // Four corridor windows on both sides, icy panes and heavy frames.
  for(let side of [-1,1])for(let i=0;i<5;i++){
   const z=-15+i*7.5,x=side*2.29;
-  box(.035,1.12,1.75,mats.glass,x,2.22,z,car,false);
+  box(.025,1.12,1.75,mats.glass,x,2.22,z,car,false);
   box(.09,.09,1.9,mats.darkWood,side*2.22,2.82,z,car);
   box(.09,.09,1.9,mats.darkWood,side*2.22,1.62,z,car);
   box(.09,1.28,.09,mats.darkWood,side*2.22,2.22,z-.94,car);
@@ -132,10 +145,43 @@ export function buildTrain(scene){
   const l=new THREE.PointLight(0xe2c58e,z>7?.58:.72,9,1.7);l.position.set(0,2.95,z);car.add(l);
  }
  // Snow beyond the glass: a drifting, low-poly point field.
- const snowCount=1500,positions=new Float32Array(snowCount*3);
+ // Outside world: layered pine silhouettes, snowbanks and distant station lights.
+ const outsideWorld=new THREE.Group();scene.add(outsideWorld);
+ const trunkMat=new THREE.MeshBasicMaterial({color:0x111a20});
+ const pineMats=[0x17232a,0x1d2b31,0x24343a].map(color=>new THREE.MeshBasicMaterial({color}));
+ const snowBankMat=new THREE.MeshBasicMaterial({color:0x9aa9ad});
+ for(const side of [-1,1]){
+  for(let i=0;i<38;i++){
+   const z=-37+i*2.0+(Math.random()-.5)*1.3;
+   const x=side*(5.8+Math.random()*13);
+   const h=2.8+Math.random()*6.5;
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.16,h*.32,5),trunkMat);
+   trunk.position.set(x,h*.16,z);outsideWorld.add(trunk);
+   for(let tier=0;tier<3;tier++){
+    const radius=(.95+Math.random()*.55)*(1-tier*.19);
+    const tree=new THREE.Mesh(new THREE.ConeGeometry(radius,h*(.42-tier*.035),5),pineMats[(i+tier)%pineMats.length]);
+    tree.position.set(x,h*(.36+tier*.2),z);tree.rotation.y=(i%5)*.4;outsideWorld.add(tree);
+   }
+   if(i%7===0){
+    const glow=new THREE.PointLight(0xe4b66e,.45,7,2);glow.position.set(x-side*1.2,1.8,z);outsideWorld.add(glow);
+    const marker=new THREE.Mesh(new THREE.SphereGeometry(.11,6,5),new THREE.MeshBasicMaterial({color:0xffd18a}));marker.position.copy(glow.position);outsideWorld.add(marker);
+   }
+  }
+ }
+ // Far horizon and snow-covered embankments frame the view through every window.
+ for(const side of [-1,1]){
+  const bank=new THREE.Mesh(new THREE.BoxGeometry(7,.45,85),snowBankMat);bank.position.set(side*6,-1.25,0);outsideWorld.add(bank);
+  for(let i=0;i<9;i++){
+   const hill=new THREE.Mesh(new THREE.ConeGeometry(5+Math.random()*4,4+Math.random()*5,5),pineMats[i%3]);
+   hill.position.set(side*(17+Math.random()*7),1,-35+i*9);hill.rotation.z=side*.12;outsideWorld.add(hill);
+  }
+ }
+ const distantMoon=new THREE.Mesh(new THREE.SphereGeometry(1.3,8,6),new THREE.MeshBasicMaterial({color:0x9cabb1}));
+ distantMoon.position.set(-18,13,-32);outsideWorld.add(distantMoon);
+ const snowCount=2300,positions=new Float32Array(snowCount*3);
  for(let i=0;i<snowCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*22-5;positions[i*3+2]=(Math.random()-.5)*75;}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
- const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.085,transparent:true,opacity:.78,sizeAttenuation:true}));scene.add(snow);
+ const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.105,transparent:true,opacity:.88,sizeAttenuation:true}));scene.add(snow);
  const outside=new THREE.Mesh(new THREE.BoxGeometry(100,45,100),new THREE.MeshBasicMaterial({color:0x080f18,side:THREE.BackSide}));outside.position.y=8;scene.add(outside);
 
  // The Conductor: an unnaturally tall railway inspector in a weather-beaten greatcoat.

@@ -33,7 +33,7 @@ const audio=new AudioEngine();
 
 const keys=new Set();
 const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),height:1.62};
-let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0;
+let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
