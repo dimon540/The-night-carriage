@@ -243,7 +243,7 @@ export function buildTrain(scene){
  const clueTex=canvasTexture((c,w,h)=>{c.fillStyle='#b9aa88';c.fillRect(0,0,w,h);c.fillStyle='#463a29';c.font='bold 15px monospace';c.fillText('СЛУЖЕБНАЯ',14,34);c.fillText('ЗАПИСЬ',14,55);c.font='11px monospace';c.fillText('04:17',14,88);c.fillText('НЕ СЧИТАЙТЕ',14,119);c.fillText('ОСТАНОВКИ',14,138);});
  const clueA=makeProp(clueTex,1.25,.92,-5.2,'clue','Служебная запись');clueA.userData.message='На обороте служебной записи: «Если поезд остановится, не смотрите в окна. За стеклом иногда стоят те, кто уже вышел». Бумага пахнет табаком.';
  const clueB=makeProp(clueTex,-1.25,.92,8.8,'clue','Расписание');clueB.userData.message='Расписание исписано одним и тем же временем: 04:17. Напротив каждой станции кто-то поставил крест. Последняя строка: «Возвращение не предусмотрено».';
- const hideSpots=[{x:-1.25,z:-13.5,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
+ const hideSpots=[{x:-1.25,z:-12.1,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
  return {car,snow,outsideWorld,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 
 }
