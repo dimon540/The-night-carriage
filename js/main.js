@@ -140,6 +140,8 @@ function refreshInventory(){
 }
 function nearestAction(){
  if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
+ if(player.z>16.5)return {label:'E — ОТКРЫТЬ ХВОСТОВОЙ ТАМБУР',type:'door'};
+ if(!conductorUnlocked&&Math.abs(player.z-1.8)<1.7&&player.x>.5)return {label:'E — ДВЕРЬ КУПЕ ПРОВОДНИКА',type:'door'};
  let best=null,bestD=2.15;
  for(const p of props){if(!p.userData.active)continue;const d=camera.position.distanceTo(p.getWorldPosition(new THREE.Vector3()));if(d<bestD){bestD=d;best={label:'E — '+p.userData.label.toUpperCase(),type:'prop',object:p}}}
  for(const h of hideSpots){const d=Math.hypot(player.x-h.x,player.z-h.z);if(d<1.25&&d<bestD){bestD=d;best={label:'E — СПРЯТАТЬСЯ ('+h.label.toUpperCase()+')',type:'hide',spot:h}}}
@@ -417,7 +419,7 @@ function animate(now){
   }
   if(finaleECG){
    finaleECGClock+=dt;
-   const values=[0,0,0,.012,.025,.012,0,-.025,.20,-.13,.02,0,0,.018,.035,.018,0,0,0,0,0,0,0,0];
+   const values=finaleElapsed>15?Array(24).fill(0):[0,0,0,.012,.025,.012,0,-.025,.20,-.13,.02,0,0,.018,.035,.018,0,0,0,0,0,0,0,0];
    const offset=Math.floor(finaleECGClock*23)%values.length;
    const attribute=finaleECG.geometry.attributes.position;
    for(let i=0;i<attribute.count;i++)attribute.setY(i,values[(i+offset)%values.length]);
