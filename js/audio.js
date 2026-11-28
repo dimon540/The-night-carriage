@@ -75,7 +75,7 @@ export class AudioEngine {
    const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq,when);o.detune.value=-2;o.connect(filter);o.start(when);o.stop(when+duration+.1);
   }
  }
- setSoundEnabled(value){this.soundEnabled=value;if(!this.ensureContext())return;if(this.context.state==='suspended')this.context.resume();this.master.gain.setTargetAtTime(value?.42:0,this.context.currentTime,.12);}
+ setSoundEnabled(value){this.soundEnabled=value;if(!this.ensureContext())return;if(this.context.state==='suspended')this.context.resume();this.master.gain.setTargetAtTime(value ? 0.42 : 0,this.context.currentTime,.12);}
  start(){
   if(this.started){this.setPaused(false);return;}
   if(!this.ensureContext())return;
