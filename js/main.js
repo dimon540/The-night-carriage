@@ -350,8 +350,16 @@ function animate(now){
   let threat=Math.hypot(dx,dz);
   if(act>=2&&!finale){
    if(conductorState==='patrol'){
-    conductor.position.z=-4+Math.sin(elapsed*.22)*8;
+    conductor.position.z=-4+Math.sin(elapsed*.28)*8;
     conductor.position.x=Math.sin(elapsed*.31)*.24;
+    // The face and lantern must lead the patrol, never trail behind it.
+    const patrolVelocityZ=Math.cos(elapsed*.28)*2.24;
+    const patrolVelocityX=Math.cos(elapsed*.31)*.0744;
+    conductor.rotation.y=Math.atan2(patrolVelocityX,patrolVelocityZ);
+    if(conductor.children[0]){
+     conductor.children[0].rotation.z=Math.sin(elapsed*5.2)*.018;
+     conductor.children[0].position.y=.04+Math.abs(Math.sin(elapsed*5.2))*.025;
+    }
     const detectionRange=crouched?4.2:7.5;
     if(respawnGrace<=0&&!hiding&&threat<detectionRange&&(moving||threat<4.2)){
      conductorState='chase';stateTimer=4.5;lastSeenX=player.x;lastSeenZ=player.z;
@@ -388,7 +396,7 @@ function animate(now){
     if(!scareOneDone){triggerScare('ВАШЕ ВРЕМЯ ИСТЕКЛО');scareOneDone=true;}
     audio.heartbeat();
     hiding=false;gameRoot.classList.remove('hiding');crouched=false;player.height=1.62;player.x=0;player.z=-15.8;
-    conductor.position.set(0,0,-4);conductor.rotation.y=Math.PI;
+    conductor.position.set(0,0,-4);conductor.rotation.y=0;
     respawnGrace=9;alarmCooldown=9;lastSeenX=0;lastSeenZ=-15.8;
    }
    if(conductorState==='chase'&&respawnGrace<=0&&threat<6&&alarmCooldown===0&&!hiding){

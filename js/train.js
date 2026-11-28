@@ -253,7 +253,7 @@ export function buildTrain(scene){
  const composterLights=[];
  for(let i=0;i<3;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),new THREE.MeshStandardMaterial({color:0x342d20,emissive:0x090806,emissiveIntensity:.2}));lamp.position.set(-.29,.34,-.09+i*.09);composterGroup.add(lamp);composterLights.push(lamp);}
  composter.userData={kind:'composter',label:'Прокомпостировать билет',active:true,lever:composterLever,lights:composterLights};props.push(composter);
- const hideSpots=[{x:-1.25,z:-12.1,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
+ const hideSpots=[{x:0,z:-12.1,label:'нижняя полка'},{x:0,z:-5,label:'нижняя полка'},{x:0,z:12,label:'за шторкой'}];
  return {car,snow,outsideWorld,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
 
 }
