@@ -91,42 +91,5 @@ export function buildTrain(scene){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
  const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.085,transparent:true,opacity:.78,sizeAttenuation:true}));scene.add(snow);
  const outside=new THREE.Mesh(new THREE.BoxGeometry(100,45,100),new THREE.MeshBasicMaterial({color:0x080f18,side:THREE.BackSide}));outside.position.y=8;scene.add(outside);
-
- // The Conductor: a tall, hunched silhouette with a brass clock-face and a weak lantern.
- const conductor=new THREE.Group();
- const coat=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
- const coatEdge=new THREE.MeshStandardMaterial({color:0x292a29,roughness:1});
- const brassFace=new THREE.MeshStandardMaterial({color:0x9b8050,metalness:.65,roughness:.5});
- const voidMat=new THREE.MeshBasicMaterial({color:0x050505});
- const torso=new THREE.Mesh(new THREE.ConeGeometry(.48,1.65,6),coat);torso.position.y=1.15;torso.rotation.z=-.12;conductor.add(torso);
- const shoulders=new THREE.Mesh(new THREE.BoxGeometry(.95,.32,.48),coatEdge);shoulders.position.set(0,1.72,0);conductor.add(shoulders);
- for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,1.05,5),coat);arm.position.set(s*.52,1.15,.03);arm.rotation.z=s*.18;conductor.add(arm);const hand=new THREE.Mesh(new THREE.BoxGeometry(.17,.2,.17),voidMat);hand.position.set(s*.58,.58,.03);conductor.add(hand);}
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.14,.19,.35,5),coat);neck.position.set(0,2.02,.04);conductor.add(neck);
- const head=new THREE.Group();head.position.set(0,2.25,-.02);head.rotation.x=-.12;conductor.add(head);
- const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.12,12),brassFace);clockFace.rotation.x=Math.PI/2;head.add(clockFace);
- const grin=new THREE.Mesh(new THREE.BoxGeometry(.26,.025,.025),voidMat);grin.position.set(0,-.13,.08);head.add(grin);
- for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,5,4),voidMat);eye.position.set(s*.12,.035,.085);head.add(eye);}
- const hat=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,.12,6),coat);hat.position.y=.34;head.add(hat);
- const lantern=new THREE.Group();lantern.position.set(-.62,.78,.12);conductor.add(lantern);
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,4,8,Math.PI),brassFace);handle.rotation.z=Math.PI;lantern.add(handle);
- const lampCore=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffc66b}));lampCore.position.y=-.16;lantern.add(lampCore);
- const lampLight=new THREE.SpotLight(0xffc36b,5,13,Math.PI/7,.45,1.4);lampLight.position.set(-.62,1.15,.2);lampLight.target.position.set(-.4,.2,3);conductor.add(lampLight,lampLight.target);
- conductor.position.set(0,0,1);conductor.rotation.y=Math.PI;scene.add(conductor);
- // Readable story props are canvas-painted, never loaded from image files.
- const noteTex=canvasTexture((c,w,h)=>{c.fillStyle='#c6b58f';c.fillRect(0,0,w,h);c.fillStyle='#473c2d';c.font='bold 17px monospace';c.fillText('НЕ ВЫХОДИ',18,42);c.fillText('В КОРИДОР',18,65);c.font='12px monospace';c.fillText('когда услышишь',18,102);c.fillText('щелчок компостера.',18,122);c.fillText('Ложись и не дыши.',18,162);for(let i=0;i<18;i++)c.fillRect(18,185+i*2,120+Math.random()*70,1)});
- const ticketTex=canvasTexture((c,w,h)=>{c.fillStyle='#c8b98e';c.fillRect(0,0,w,h);c.strokeStyle='#65563b';c.lineWidth=5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#403727';c.textAlign='center';c.font='bold 20px monospace';c.fillText('БИЛЕТ',w/2,48);c.font='13px monospace';c.fillText('04:17  /  НОЧЬ',w/2,82);c.fillText('БЕЗ ОБРАТНОГО ПУТИ',w/2,120);c.setLineDash([4,4]);c.beginPath();c.moveTo(14,145);c.lineTo(w-14,145);c.stroke()});
- const props=[];
- const makeProp=(texture,x,y,z,kind,label)=>{
-  const mat=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(kind==='note'?0.42:0.48,kind==='note'?0.58:0.25),mat);
-  mesh.position.set(x,y,z);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=kind==='note'?-.12:0;car.add(mesh);
-  mesh.userData={kind,label,active:true};props.push(mesh);return mesh;
- };
- makeProp(noteTex,-1.25,.92,-13.5,'note','Старая записка');
- makeProp(ticketTex,0,.04,-9.3,'ticket','Станция: Память');
- makeProp(ticketTex,0,.04,-2.5,'ticket','Вагон: Последний');
- makeProp(ticketTex,0,.04,5.2,'ticket','Без обратного пути');
- const hideSpots=[{x:-1.25,z:-13.5,label:'нижняя полка'},{x:1.25,z:-5,label:'нижняя полка'},{x:-1.25,z:12,label:'за шторкой'}];
- return {car,snow,materials:mats,props,hideSpots,conductor,conductorLight:lampLight};
-
+ return {car,snow,materials:mats};
 }
