@@ -122,6 +122,7 @@ const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 let hideHold=0,patrolSurvived=false,conductorFootstepTimer=1.4;
+let finaleECG=null,finaleECGClock=0;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
 let respawnGrace=0,actStartedAt=0;
 let scareBusy=false,scareOneDone=false;
@@ -140,12 +141,23 @@ function interact(){
  if(hiding){hiding=false;hideHold=0;gameRoot.classList.remove('hiding');player.height=1.62;story.say('Вы снова в коридоре. Не задерживайтесь.');return;}
  if(Math.abs(player.z-1.8)<1.7&&player.x>.5){if(tickets>=3&&!conductorUnlocked){conductorUnlocked=true;keyObtained=true;story.say('Замок поддаётся. Внутри лежит холодный ключ с биркой «ТАМБУР». За дверью пахнет озоном и мокрой золой.');return;}if(!conductorUnlocked){story.say('Дверь купе проводника заперта. На табличке выцарапано: «Три прокола».');return;}}
  if(player.z>16.5){if(keyObtained&&!finale){finale=true;act=5;story.say('Белый свет заливает тамбур. Вместо снега — белые стены, край больничной койки и ровный сигнал аппарата. Поезд был последним местом, которое удерживало вас здесь. Контролёр — это борьба вашего сердца за ещё один удар.',16);objective.textContent='АКТ V — ПОСЛЕДНИЙ СИГНАЛ';audio.heartbeat();
-  car.visible=false;conductor.visible=false;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,3,18);ambient.intensity=1.4;moon.intensity=.15;
-  const white=new THREE.MeshStandardMaterial({color:0xe6e4dc,roughness:.9}),steel=new THREE.MeshStandardMaterial({color:0x9ca3a6,metalness:.7,roughness:.4}),screen=new THREE.MeshBasicMaterial({color:0x06120e});
-  const bed=new THREE.Group();const mattress=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.1),white);mattress.position.y=.8;bed.add(mattress);const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.12,3.2),steel);frame.position.y=.58;bed.add(frame);for(const x of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),steel);leg.position.set(x,.3,1.3);bed.add(leg);}bed.position.set(-1,0,-1);scene.add(bed);
+  car.visible=false;conductor.visible=false;scene.background=new THREE.Color(0xe8e8e2);scene.fog=new THREE.Fog(0xe8e8e2,5,24);ambient.intensity=1.4;moon.intensity=.15;
+  const white=new THREE.MeshStandardMaterial({color:0xe6e4dc,roughness:.9}),wallMat=new THREE.MeshStandardMaterial({color:0xd7d8d2,roughness:.96}),steel=new THREE.MeshStandardMaterial({color:0x9ca3a6,metalness:.7,roughness:.4}),screen=new THREE.MeshBasicMaterial({color:0x06120e}),glass=new THREE.MeshBasicMaterial({color:0xcbdde0});
+  // A compact hospital room replaces the carriage around the player.
+  const roomFloor=new THREE.Mesh(new THREE.BoxGeometry(14,.18,24),white);roomFloor.position.set(0,-.18,-4);scene.add(roomFloor);
+  const backWall=new THREE.Mesh(new THREE.BoxGeometry(14,5,.22),wallMat);backWall.position.set(0,2.35,-16);scene.add(backWall);
+  const frontWall=new THREE.Mesh(new THREE.BoxGeometry(14,5,.22),wallMat);frontWall.position.set(0,2.35,8);scene.add(frontWall);
+  for(const x of [-7,7]){const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.22,5,24),wallMat);sideWall.position.set(x,2.35,-4);scene.add(sideWall);}
+  const ceiling=new THREE.Mesh(new THREE.BoxGeometry(14,.18,24),white);ceiling.position.set(0,4.9,-4);scene.add(ceiling);
+  const windowGlass=new THREE.Mesh(new THREE.PlaneGeometry(3.8,2.1),glass);windowGlass.position.set(-3.2,2.8,7.86);scene.add(windowGlass);
+  for(const x of [-5.2,-1.2]){const curtain=new THREE.Mesh(new THREE.BoxGeometry(.18,2.5,.16),new THREE.MeshStandardMaterial({color:0x9daeb0,roughness:1}));curtain.position.set(x,2.65,7.65);scene.add(curtain);}
+  const ceilingLamp=new THREE.Mesh(new THREE.BoxGeometry(1.7,.08,.55),new THREE.MeshBasicMaterial({color:0xffffff}));ceilingLamp.position.set(0,4.72,-1);scene.add(ceilingLamp);
+  const bed=new THREE.Group();const mattress=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.1),white);mattress.position.y=.8;bed.add(mattress);const sheet=new THREE.Mesh(new THREE.BoxGeometry(2.28,.09,2.25),new THREE.MeshStandardMaterial({color:0xbfc9c8,roughness:1}));sheet.position.set(0,1,-.15);bed.add(sheet);const pillow=new THREE.Mesh(new THREE.BoxGeometry(.92,.16,.62),white);pillow.position.set(0,1.03,-1.12);bed.add(pillow);const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.12,3.2),steel);frame.position.y=.58;bed.add(frame);for(const x of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),steel);leg.position.set(x,.3,1.3);bed.add(leg);const rail=new THREE.Mesh(new THREE.BoxGeometry(.06,.72,2.5),steel);rail.position.set(x*1.2,1.2,0);bed.add(rail);}bed.position.set(-1,0,-1);scene.add(bed);
   const monitor=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),steel);monitor.add(body);const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.42),screen);display.position.set(0,.2,.181);monitor.add(display);monitor.position.set(1.35,1.25,-2.1);scene.add(monitor);
-  const points=[];for(let i=0;i<24;i++){const x=-.34+i*.03;const y=(i%12===5?-.05:i%12===6?.13:i%12===7?-.18:0);points.push(new THREE.Vector3(x,y,.19));}const ecg=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x5cff9b}));monitor.add(ecg);
-  const glow=new THREE.PointLight(0xffffff,2.2,10);glow.position.set(0,3,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
+  const points=[];for(let i=0;i<24;i++){const x=-.34+i*.03;points.push(new THREE.Vector3(x,0,.19));}finaleECG=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x5cff9b}));monitor.add(finaleECG);
+  const ivStand=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,2.5,6),steel);pole.position.y=1.25;ivStand.add(pole);const hook=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,5,12,Math.PI),steel);hook.position.y=2.45;ivStand.add(hook);const bag=new THREE.Mesh(new THREE.BoxGeometry(.28,.42,.12),new THREE.MeshBasicMaterial({color:0xc6d8d5,transparent:true,opacity:.75}));bag.position.set(.12,2.05,0);ivStand.add(bag);ivStand.position.set(-2.9,0,-1.4);scene.add(ivStand);
+  const cabinet=new THREE.Mesh(new THREE.BoxGeometry(.75,.85,.65),steel);cabinet.position.set(2.8,.42,-1.4);scene.add(cabinet);
+  const glow=new THREE.PointLight(0xffffff,2.2,12);glow.position.set(0,3.8,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;finaleECGClock=0;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;hideHold=0;gameRoot.classList.add('hiding');player.height=.82;story.say('Вы затаились. Сквозь узкую щель виден только пол коридора. Не шевелитесь.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
@@ -375,6 +387,14 @@ function animate(now){
   // Subtle instability: the carriage breathes, but never shakes continuously.
   const pressure=act>=2&&!finale&&conductorState!=='patrol'?1:0;
   camera.rotation.z=Math.sin(elapsed*1.7)*.0015+pressure*Math.sin(elapsed*8)*.0025;
+  if(finaleECG){
+   finaleECGClock+=dt;
+   const values=[0,0,0,.012,.025,.012,0,-.025,.20,-.13,.02,0,0,.018,.035,.018,0,0,0,0,0,0,0,0];
+   const offset=Math.floor(finaleECGClock*23)%values.length;
+   const attribute=finaleECG.geometry.attributes.position;
+   for(let i=0;i<attribute.count;i++)attribute.setY(i,values[(i+offset)%values.length]);
+   attribute.needsUpdate=true;
+  }
   clock.textContent='04:'+String(17+Math.floor(elapsed/60)%43).padStart(2,'0');
  }
  if(!intro.classList.contains('hidden')){
