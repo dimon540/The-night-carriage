@@ -9,3 +9,29 @@
 @media(max-width:650px){.hud{left:18px;right:18px;top:18px}.objective{left:18px;bottom:24px}.help{display:none}.intro-kicker{font-size:8px}.intro p{max-width:280px;line-height:1.8}}
 
 .dialogue{position:absolute;z-index:7;left:50%;bottom:22%;transform:translateX(-50%);width:min(620px,82vw);padding:14px 18px;border-left:2px solid #9f7946;background:rgba(8,8,7,.82);font-size:11px;line-height:1.8;letter-spacing:.04em;color:#d8c9a9;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .25s;pointer-events:none}.dialogue.visible{opacity:1}
+
+/* Main title screen — an aged railway timetable in a frozen night. */
+.intro{overflow:hidden;background:radial-gradient(ellipse at 52% 47%,rgba(42,43,42,.58),rgba(5,7,9,.96) 68%),linear-gradient(110deg,#101419,#080a0d 55%,#17130e)}
+.intro:before{content:"";position:absolute;inset:5.5%;border:1px solid rgba(184,151,99,.22);box-shadow:inset 0 0 90px #0008,0 0 40px #0008;pointer-events:none}
+.intro:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,rgba(194,165,116,.06) 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,rgba(194,165,116,.04) 50%,transparent 50.2%);pointer-events:none}
+.menu-snow{position:absolute;inset:-20%;opacity:.36;pointer-events:none;background-image:radial-gradient(2px 2px at 17% 21%,#e4e0d5 50%,transparent 60%),radial-gradient(1px 1px at 72% 36%,#e4e0d5 50%,transparent 60%),radial-gradient(2px 2px at 44% 78%,#e4e0d5 50%,transparent 60%),radial-gradient(1px 1px at 88% 82%,#e4e0d5 50%,transparent 60%);background-size:190px 170px;animation:menuSnow 18s linear infinite}
+@keyframes menuSnow{from{transform:translate3d(0,-3%,0)}to{transform:translate3d(-3%,8%,0)}}
+.menu-frame{position:relative;z-index:1;width:min(760px,86vw);padding:clamp(28px,5vh,58px) clamp(22px,5vw,64px);border-top:1px solid rgba(196,159,103,.55);border-bottom:1px solid rgba(196,159,103,.35);background:linear-gradient(90deg,rgba(8,10,11,.18),rgba(8,9,10,.52),rgba(8,10,11,.18));box-shadow:0 22px 80px #0006}
+.menu-topline,.menu-bottom{display:flex;justify-content:space-between;gap:18px;font-size:9px;letter-spacing:.2em;color:#8c806c}
+.menu-stamp{position:absolute;right:7%;top:20%;width:92px;height:92px;border:1px solid rgba(171,129,75,.55);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(11deg);font-size:8px;letter-spacing:.14em;color:#9e8055;opacity:.72}
+.menu-stamp b{font-size:21px;font-weight:400;letter-spacing:.08em}
+.intro-kicker{margin:clamp(26px,5vh,50px) 0 22px;color:#b49a70;font-size:9px;letter-spacing:.34em}
+.intro h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:.13em;font-size:clamp(58px,10vw,108px);line-height:.82;color:#e1d7c4;text-shadow:0 3px 0 #30281d,0 0 38px #b58b4b33}
+.intro h1 span{font-family:'Courier New',monospace;font-size:.64em;letter-spacing:.22em;color:#b48a52}
+.menu-rule{display:flex;align-items:center;justify-content:center;gap:16px;margin:25px auto 0;color:#a48a61;font-size:9px;letter-spacing:.35em}
+.menu-rule i{display:block;width:52px;height:1px;background:linear-gradient(90deg,transparent,#a48a61)}
+.menu-rule i:last-child{transform:rotate(180deg)}
+.intro p{font-family:Georgia,serif;font-size:14px;line-height:1.8;letter-spacing:.07em;color:#bcb3a2;margin:22px 0 26px}
+.intro button{min-width:230px;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:16px 20px;background:linear-gradient(110deg,#211b13,#121211);border:1px solid #9e8255;box-shadow:0 0 0 4px #b28b5010,inset 0 0 20px #c39a4010;letter-spacing:.2em}
+.intro button b{font-size:17px;font-weight:400;color:#c8a36b;transition:transform .2s}
+.intro button:hover{background:linear-gradient(110deg,#392a19,#1b1813);box-shadow:0 0 28px #b28b5026}
+.intro button:hover b{transform:translateX(5px)}
+.menu-bottom{margin-top:clamp(28px,5vh,48px);font-size:8px;color:#766d5e}
+.menu-version{position:absolute;z-index:1;bottom:6%;font-size:8px;letter-spacing:.22em;color:#68665f}
+.menu-version span{color:#b58b4b;margin:0 8px}
+@media(max-width:650px){.menu-stamp{width:62px;height:62px;right:2%;top:18%;font-size:6px}.menu-stamp b{font-size:15px}.menu-topline,.menu-bottom{font-size:7px;letter-spacing:.1em}.menu-bottom{flex-direction:column;align-items:center;gap:8px}.intro h1{font-size:clamp(54px,15vw,82px)}}

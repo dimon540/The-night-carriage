@@ -58,7 +58,7 @@ function interact(){
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;player.height=.82;story.say('Вы затаились. Слышно только, как колёса бьют по стыкам рельсов.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
- if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}}
+ if(obj.userData.kind==='ticket'){tickets++;if(act===2){act=3;story.say('АКТ III — БИЛЕТЫ. Первый билет холоден, будто его только что вынули изо льда. Найдите ещё два. И не задерживайтесь под светом фонаря.',9);objective.textContent='АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';}else story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}}
  else if(obj.userData.kind==='note'){audio.paper();noteRead=true;if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — ПЕРВЫЙ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Необходимо переждать его в купе.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
  else if(obj.userData.kind==='clue'){audio.paper();story.say(obj.userData.message,9);}
  else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
