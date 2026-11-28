@@ -31,7 +31,7 @@ const story=new Story(document.querySelector('#dialogue'),objective);
 const audio=new AudioEngine();
 
 const keys=new Set();
-const player={x:0,z:-16.8,yaw:0,pitch:0,velocity: new THREE.Vector3(),height:1.62};
+const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),height:1.62};
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
@@ -52,7 +52,7 @@ function interact(){
   const bed=new THREE.Group();const mattress=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.1),white);mattress.position.y=.8;bed.add(mattress);const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.12,3.2),steel);frame.position.y=.58;bed.add(frame);for(const x of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),steel);leg.position.set(x,.3,1.3);bed.add(leg);}bed.position.set(-1,0,-1);scene.add(bed);
   const monitor=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.35),steel);monitor.add(body);const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.42),screen);display.position.set(0,.2,.181);monitor.add(display);monitor.position.set(1.35,1.25,-2.1);scene.add(monitor);
   const points=[];for(let i=0;i<24;i++){const x=-.34+i*.03;const y=(i%12===5?-.05:i%12===6?.13:i%12===7?-.18:0);points.push(new THREE.Vector3(x,y,.19));}const ecg=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x5cff9b}));monitor.add(ecg);
-  const glow=new THREE.PointLight(0xffffff,2.2,10);glow.position.set(0,3,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=0;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
+  const glow=new THREE.PointLight(0xffffff,2.2,10);glow.position.set(0,3,-2);scene.add(glow);player.x=0;player.z=-5;player.yaw=Math.PI;return;}if(!keyObtained){story.say('Дверь хвостового тамбура заперта. Нужен ключ.');return;}}
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;player.height=.82;story.say('Вы затаились. Слышно только, как колёса бьют по стыкам рельсов.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
