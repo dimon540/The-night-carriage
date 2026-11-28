@@ -1,0 +1,95 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const box = (w,h,d,material,x,y,z,parent,cast=true) => {
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  mesh.position.set(x,y,z);mesh.castShadow=cast;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+};
+function canvasTexture(draw,w=256,h=256){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);
+  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapNearestFilter;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function woodTexture(){
+ return canvasTexture((c,w,h)=>{c.fillStyle='#49372a';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const y=Math.random()*h;c.fillStyle=i%3?'rgba(13,8,5,.16)':'rgba(190,139,82,.12)';c.fillRect(0,y,w,1+Math.random()*3)}for(let i=0;i<30;i++){c.fillStyle='rgba(5,4,3,.18)';c.fillRect(Math.random()*w,0,1,h)}});
+}
+function fabricTexture(){
+ return canvasTexture((c,w,h)=>{c.fillStyle='#303b38';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){c.fillStyle=(x+y)%16?'rgba(0,0,0,.10)':'rgba(180,165,125,.08)';c.fillRect(x,y,4,4)}});
+}
+function metalTexture(){
+ return canvasTexture((c,w,h)=>{c.fillStyle='#343638';c.fillRect(0,0,w,h);for(let i=0;i<500;i++){c.fillStyle=i%2?'rgba(0,0,0,.12)':'rgba(220,210,190,.05)';c.fillRect(Math.random()*w,Math.random()*h,1,1)}});
+}
+export function buildTrain(scene){
+ const mats={
+  wall:new THREE.MeshStandardMaterial({color:0x51483c,roughness:.95,map:woodTexture()}),
+  darkWood:new THREE.MeshStandardMaterial({color:0x38291f,roughness:.9,map:woodTexture()}),
+  floor:new THREE.MeshStandardMaterial({color:0x292622,roughness:1}),
+  ceiling:new THREE.MeshStandardMaterial({color:0x242321,roughness:1}),
+  fabric:new THREE.MeshStandardMaterial({color:0x45534d,roughness:1,map:fabricTexture()}),
+  brass:new THREE.MeshStandardMaterial({color:0x8a7047,metalness:.65,roughness:.45}),
+  glass:new THREE.MeshStandardMaterial({color:0x111a20,roughness:.2,metalness:.1,emissive:0x07121b,emissiveIntensity:.5}),
+  metal:new THREE.MeshStandardMaterial({color:0x414346,metalness:.7,roughness:.65,map:metalTexture()}),
+  lamp:new THREE.MeshStandardMaterial({color:0xd6b36e,emissive:0xc18c36,emissiveIntensity:1.8})
+ };
+ const car=new THREE.Group();scene.add(car);
+ // Long narrow passenger carriage: z=-18 is the sleeping end, z=+18 is the vestibule.
+ box(4.8,.22,38,mats.floor,0,0,0,car);
+ box(4.8,.25,38,mats.ceiling,0,3.35,0,car,false);
+ box(.18,3.35,38,mats.wall,-2.4,1.67,0,car);
+ box(.18,3.35,38,mats.wall,2.4,1.67,0,car);
+ // Corridor wall panels and ceiling ribs.
+ for(let z=-18;z<=18;z+=2){
+  box(.035,2.85,.045,mats.darkWood,-2.29,1.65,z,car,false);
+  box(.035,2.85,.045,mats.darkWood,2.29,1.65,z,car,false);
+  box(4.55,.08,.12,mats.darkWood,0,3.18,z,car,false);
+ }
+ // Compartment openings, four open bays alternating on both sides.
+ for(let i=0;i<4;i++){
+  const z=-13.5+i*8.5;
+  for(const side of [-1,1]){
+   const x=side*1.48;
+   box(1.55,.12,3.65,mats.darkWood,x,.68,z,car);
+   box(1.55,.10,3.65,mats.darkWood,x,2.35,z,car);
+   box(1.48,.16,3.55,mats.fabric,x,.79,z,car);
+   box(1.48,.14,3.55,mats.fabric,x,2.44,z,car);
+   box(1.55,.10,.12,mats.brass,x,.9,z-1.72,car,false);
+   box(1.55,.10,.12,mats.brass,x,2.55,z-1.72,car,false);
+   box(.12,1.55,3.5,mats.darkWood,side*2.12,1.65,z,car);
+   // Headboards, pillows and reading lamps.
+   box(1.35,.55,.12,mats.darkWood,x,.96,z-1.5,car);
+   box(.7,.13,.42,mats.fabric,x,.99,z-1.22,car);
+   const lamp=box(.12,.08,.12,mats.lamp,side*1.72,2.85,z-1.35,car,false);
+   const light=new THREE.PointLight(0xc18d4c,.52,4);light.position.copy(lamp.position);car.add(light);
+  }
+ }
+ // Four corridor windows on both sides, icy panes and heavy frames.
+ for(let side of [-1,1])for(let i=0;i<5;i++){
+  const z=-15+i*7.5,x=side*2.29;
+  box(.035,1.12,1.75,mats.glass,x,2.22,z,car,false);
+  box(.09,.09,1.9,mats.darkWood,side*2.22,2.82,z,car);
+  box(.09,.09,1.9,mats.darkWood,side*2.22,1.62,z,car);
+  box(.09,1.28,.09,mats.darkWood,side*2.22,2.22,z-.94,car);
+  box(.09,1.28,.09,mats.darkWood,side*2.22,2.22,z+.94,car);
+  box(.045,1.08,.045,mats.brass,side*2.16,2.22,z,car,false);
+ }
+ // End bulkheads, conductor door and locked rear vestibule.
+ box(4.8,3.35,.22,mats.wall,0,1.67,-19,car);
+ box(4.8,3.35,.22,mats.wall,0,1.67,19,car);
+ box(1.25,2.65,.12,mats.darkWood,0,1.55,18.82,car);
+ box(.06,2.5,.06,mats.brass,-.52,1.55,18.73,car,false);
+ box(.12,.12,.12,mats.brass,.42,1.55,18.7,car,false);
+ // Conductor's compartment door along right side near the middle.
+ box(.12,2.35,1.05,mats.darkWood,2.26,1.48,1.8,car);
+ box(.06,.12,.08,mats.brass,2.18,1.5,2.12,car,false);
+ // Ceiling lamps, deliberately weak and uneven.
+ for(let z=-16;z<=16;z+=5.5){
+  box(.72,.035,.32,mats.metal,0,3.17,z,car,false);
+  const bulb=new THREE.Mesh(new THREE.BoxGeometry(.48,.025,.18),mats.lamp);bulb.position.set(0,3.13,z);car.add(bulb);
+  const l=new THREE.PointLight(0xd4b67b,z>7?.32:.48,7,2);l.position.set(0,2.95,z);car.add(l);
+ }
+ // Snow beyond the glass: a drifting, low-poly point field.
+ const snowCount=1500,positions=new Float32Array(snowCount*3);
+ for(let i=0;i<snowCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*22-5;positions[i*3+2]=(Math.random()-.5)*75;}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.085,transparent:true,opacity:.78,sizeAttenuation:true}));scene.add(snow);
+ const outside=new THREE.Mesh(new THREE.BoxGeometry(100,45,100),new THREE.MeshBasicMaterial({color:0x080f18,side:THREE.BackSide}));outside.position.y=8;scene.add(outside);
+ return {car,snow,materials:mats};
+}

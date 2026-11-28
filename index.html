@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#08090b">
+  <meta name="description" content="Поезд 04:17 — атмосферный психологический хоррор в эстетике ранних 3D-игр.">
+  <title>ПОЕЗД 04:17 — THE NIGHT CARRIAGE</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game">
+    <div id="viewport" aria-label="Игровой экран"></div>
+    <div class="vignette"></div><div class="scanlines"></div><div class="grain"></div>
+    <header class="hud">
+      <div class="brand">НОЧНОЙ ЭКСПРЕСС <span>№ 0417</span></div>
+      <div class="clock" id="clock">04:17</div>
+    </header>
+    <section class="intro" id="intro">
+      <div class="intro-kicker">СЛЕДУЮЩАЯ ОСТАНОВКА НЕИЗВЕСТНА</div>
+      <h1>ПОЕЗД<br><span>04:17</span></h1>
+      <p>Ночной рейс. Один пассажир. Ни одной остановки в расписании.</p>
+      <button id="start">ВОЙТИ В ВАГОН</button>
+      <small>РЕКОМЕНДУЮТСЯ НАУШНИКИ · ИГРА В РАЗРАБОТКЕ</small>
+    </section>
+    <div class="crosshair" id="crosshair"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="objective" id="objective">ОСМОТРИТЕСЬ. ПОЕЗД УЖЕ ИДЁТ.</div>
+    <div class="help" id="help">W A S D — движение <i>·</i> МЫШЬ — осмотр <i>·</i> SHIFT — идти быстрее <i>·</i> ESC — пауза</div>
+    <div class="letterbox top"></div><div class="letterbox bottom"></div>
+    <div class="pause" id="pause"><div>ПОЕЗД НЕ ОСТАНАВЛИВАЕТСЯ</div><button id="resume">ПРОДОЛЖИТЬ</button></div>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
