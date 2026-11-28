@@ -103,7 +103,7 @@ export function buildTrain(scene){
    box(1.35,.55,.12,mats.darkWood,x,.96,z-1.5,car);
    box(.7,.13,.42,mats.fabric,x,.99,z-1.22,car);
    const lamp=box(.12,.08,.12,mats.lamp,side*1.72,2.85,z-1.35,car,false);
-   const light=new THREE.PointLight(0xc18d4c,.52,4);light.position.copy(lamp.position);car.add(light);
+   const light=new THREE.PointLight(0xd3a765,.78,5);light.position.copy(lamp.position);car.add(light);
   }
  }
  // Four corridor windows on both sides, icy panes and heavy frames.
@@ -129,7 +129,7 @@ export function buildTrain(scene){
  for(let z=-16;z<=16;z+=5.5){
   box(.72,.035,.32,mats.metal,0,3.17,z,car,false);
   const bulb=new THREE.Mesh(new THREE.BoxGeometry(.48,.025,.18),mats.lamp);bulb.position.set(0,3.13,z);car.add(bulb);
-  const l=new THREE.PointLight(0xd4b67b,z>7?.32:.48,7,2);l.position.set(0,2.95,z);car.add(l);
+  const l=new THREE.PointLight(0xe2c58e,z>7?.58:.72,9,1.7);l.position.set(0,2.95,z);car.add(l);
  }
  // Snow beyond the glass: a drifting, low-poly point field.
  const snowCount=1500,positions=new Float32Array(snowCount*3);
@@ -178,7 +178,7 @@ export function buildTrain(scene){
  const cage=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.25,6,1,true),brassTrim);cage.position.y=-.15;lantern.add(cage);
  const lampCore=new THREE.Mesh(new THREE.SphereGeometry(.105,7,6),new THREE.MeshBasicMaterial({color:0xffc36b}));lampCore.position.y=-.16;lantern.add(lampCore);
  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.035,6),brassFace);cap.position.y=-.29;lantern.add(cap);
- const lampLight=new THREE.SpotLight(0xffc36b,5.5,15,Math.PI/6,.42,1.2);lampLight.position.set(-.67,1.15,.2);lampLight.target.position.set(-.35,.15,3);body.add(lampLight,lampLight.target);
+ const lampLight=new THREE.SpotLight(0xffc36b,6.5,17,Math.PI/6,.42,1.2);lampLight.position.set(-.67,1.15,.2);lampLight.target.position.set(-.35,.15,3);body.add(lampLight,lampLight.target);
  conductor.position.set(0,0,1);conductor.rotation.y=Math.PI;scene.add(conductor);
  // Readable story props are canvas-painted, never loaded from image files.
  const noteTex=canvasTexture((c,w,h)=>{c.fillStyle='#c6b58f';c.fillRect(0,0,w,h);c.fillStyle='#473c2d';c.font='bold 17px monospace';c.fillText('НЕ ВЫХОДИ',18,42);c.fillText('В КОРИДОР',18,65);c.font='12px monospace';c.fillText('когда услышишь',18,102);c.fillText('щелчок компостера.',18,122);c.fillText('Ложись и не дыши.',18,162);for(let i=0;i<18;i++)c.fillRect(18,185+i*2,120+Math.random()*70,1)});

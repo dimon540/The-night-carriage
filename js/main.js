@@ -10,11 +10,12 @@ const pauseLayer=document.querySelector('#pause');
 const resumeButton=document.querySelector('#resume');
 const crosshair=document.querySelector('#crosshair');
 const prompt=document.querySelector('#prompt');
+const scareOverlay=document.querySelector('#scare-overlay');
 const clock=document.querySelector('#clock');
 const objective=document.querySelector('#objective');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080d13);
-scene.fog=new THREE.FogExp2(0x11151a,.075);
+scene.fog=new THREE.FogExp2(0x15191b,.048);
 const camera=new THREE.PerspectiveCamera(72,4/3,.08,90);
 camera.position.set(0,1.62,-16.8);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
@@ -22,9 +23,9 @@ renderer.setPixelRatio(1);
 renderer.setSize(480,360,false);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.08;
+renderer.toneMappingExposure=1.18;
 viewport.appendChild(renderer.domElement);
-const ambient=new THREE.AmbientLight(0xb0a99a,.42);scene.add(ambient);
+const ambient=new THREE.AmbientLight(0xb0a99a,.62);scene.add(ambient);
 const moon=new THREE.DirectionalLight(0x71839a,.25);moon.position.set(-4,8,-6);scene.add(moon);
 const {car,snow,props,hideSpots,conductor,conductorLight}=buildTrain(scene);
 const story=new Story(document.querySelector('#dialogue'),objective);
@@ -38,6 +39,11 @@ const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
 let respawnGrace=0,actStartedAt=0,noteRead=false;
+let scareBusy=false,scareOneDone=false,scareTwoDone=false,scareThreeDone=false;
+function triggerScare(caption='ВАШ БИЛЕТ ПРОСРОЧЕН'){
+ if(scareBusy||!active)return;scareBusy=true;scareOverlay.querySelector('.scare-caption').textContent=caption;scareOverlay.classList.add('active');audio.scare();
+ window.setTimeout(()=>{scareOverlay.classList.remove('active');scareBusy=false;},620);
+}
 function nearestAction(){
  if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
  let best=null,bestD=2.15;

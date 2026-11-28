@@ -17,19 +17,39 @@
       <div class="clock" id="clock">04:17</div>
     </header>
     <section class="intro" id="intro">
-      <div class="menu-snow"></div>
-      <div class="menu-frame">
-        <div class="menu-topline"><span>ЖЕЛЕЗНАЯ ДОРОГА · НОЧНОЙ РЕЙС</span><span>АРХИВ № 0417</span></div>
-        <div class="menu-stamp">РАСПИСАНИЕ<br><b>04:17</b></div>
-        <div class="intro-kicker">СЛЕДУЮЩАЯ ОСТАНОВКА НЕИЗВЕСТНА</div>
-        <h1>ПОЕЗД<br><span>04:17</span></h1>
-        <div class="menu-rule"><i></i><span>THE NIGHT CARRIAGE</span><i></i></div>
-        <p>Ночной рейс. Один пассажир.<br>Ни одной остановки в расписании.</p>
-        <button id="start"><span>ВОЙТИ В ВАГОН</span><b>→</b></button>
-        <div class="menu-bottom"><span>НАУШНИКИ РЕКОМЕНДУЮТСЯ</span><span>ОДИН БИЛЕТ · БЕЗ ОБРАТНОГО ПУТИ</span></div>
+      <div class="menu-atmosphere"></div><div class="menu-window"><div class="window-snow"></div></div><div class="menu-vignette"></div>
+      <div class="menu-layout">
+        <div class="menu-copy">
+          <div class="menu-topline"><span>ЖЕЛЕЗНАЯ ДОРОГА · НОЧНОЙ РЕЙС</span><span>АРХИВ № 0417</span></div>
+          <div class="menu-kicker"><i></i> СЛЕДУЮЩАЯ ОСТАНОВКА НЕИЗВЕСТНА</div>
+          <h1>ПОЕЗД <span>04:17</span></h1>
+          <div class="menu-subtitle"><span></span> THE NIGHT CARRIAGE <span></span></div>
+          <p class="menu-lead">Ночной рейс. Один пассажир.<br>Кто-то уже проверяет билеты.</p>
+          <div class="menu-ticket"><div><small>ОТПРАВЛЕНИЕ</small><b>04:17</b></div><div><small>МАРШРУТ</small><b>НЕИЗВЕСТЕН</b></div><div><small>ПАССАЖИРЫ</small><b>01</b></div></div>
+          <button id="start"><span>ВОЙТИ В ВАГОН</span><b>↗</b></button>
+          <div class="menu-bottom"><span>НАУШНИКИ РЕКОМЕНДУЮТСЯ</span><span>ОДИН БИЛЕТ · БЕЗ ОБРАТНОГО ПУТИ</span></div>
+        </div>
+        <div class="menu-art" aria-hidden="true">
+          <div class="menu-art-label">ПЛАТФОРМА 0 <span>—</span> 04:17</div>
+          <svg class="menu-train" viewBox="0 0 640 500">
+            <defs><linearGradient id="trainMetal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#343a3b"/><stop offset=".48" stop-color="#171d20"/><stop offset="1" stop-color="#090d10"/></linearGradient><radialGradient id="headGlow"><stop stop-color="#fff4c8" stop-opacity=".95"/><stop offset=".22" stop-color="#e9b967" stop-opacity=".4"/><stop offset="1" stop-color="#e9b967" stop-opacity="0"/></radialGradient></defs>
+            <ellipse cx="365" cy="375" rx="260" ry="70" fill="#000" opacity=".65"/>
+            <path d="M100 95 L420 48 Q500 38 534 115 L592 350 L158 402 L72 185 Q52 125 100 95Z" fill="url(#trainMetal)" stroke="#9a7950" stroke-opacity=".45" stroke-width="3"/>
+            <path d="M113 111 L418 69 Q475 61 495 112 L548 315 L172 358 L98 176 Q82 128 113 111Z" fill="#101619" stroke="#66553c" stroke-width="3"/>
+            <path d="M129 128 L410 90 Q457 85 475 127 L495 205 L151 245 L119 163Z" fill="#25343a" stroke="#a88a5a" stroke-opacity=".5" stroke-width="4"/>
+            <path d="M160 141 L286 123 L306 225 L184 240Z M320 119 L427 105 Q449 105 459 132 L477 207 L338 222Z" fill="#080e12" stroke="#92744c" stroke-width="5"/>
+            <path d="M152 264 L506 222 L545 334 L177 375Z" fill="#080b0d" stroke="#65533b" stroke-width="3"/>
+            <path d="M185 278 L490 243 L499 275 L197 311Z" fill="#8d744f" opacity=".3"/>
+            <circle cx="365" cy="258" r="115" fill="url(#headGlow)"/><circle cx="365" cy="258" r="20" fill="#f5d18c"/><circle cx="365" cy="258" r="8" fill="#fff6dc"/>
+            <path d="M92 400 L585 342 M150 438 L625 376 M225 466 L640 425" stroke="#786447" stroke-width="5" opacity=".42"/>
+            <g fill="#050708"><circle cx="206" cy="369" r="27"/><circle cx="474" cy="335" r="30"/></g>
+          </svg>
+          <div class="menu-platform-line"></div><div class="menu-art-caption">ОН НЕ ДОЛЖЕН БЫЛ ОСТАНОВИТЬСЯ ЗДЕСЬ</div><div class="menu-stamp">РАСПИСАНИЕ<br><b>04:17</b></div>
+        </div>
       </div>
       <div class="menu-version">ПСИХОЛОГИЧЕСКИЙ ХОРРОР <span>·</span> ВЕРСИЯ 0.4.17</div>
     </section>
+    <div class="scare-overlay" id="scare-overlay" aria-hidden="true"><div class="scare-clock"><i></i><i></i><b></b></div><div class="scare-caption">ВАШ БИЛЕТ ПРОСРОЧЕН</div></div>
     <div class="crosshair" id="crosshair"></div>
     <div class="prompt" id="prompt"></div>
     <div class="dialogue" id="dialogue" aria-live="polite"></div>

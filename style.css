@@ -35,3 +35,45 @@
 .menu-version{position:absolute;z-index:1;bottom:6%;font-size:8px;letter-spacing:.22em;color:#68665f}
 .menu-version span{color:#b58b4b;margin:0 8px}
 @media(max-width:650px){.menu-stamp{width:62px;height:62px;right:2%;top:18%;font-size:6px}.menu-stamp b{font-size:15px}.menu-topline,.menu-bottom{font-size:7px;letter-spacing:.1em}.menu-bottom{flex-direction:column;align-items:center;gap:8px}.intro h1{font-size:clamp(54px,15vw,82px)}}
+
+/* Cinematic locomotive title screen */
+.intro{isolation:isolate;display:block;text-align:left;background:#080c0f}
+.menu-atmosphere{position:absolute;inset:0;background:radial-gradient(ellipse at 76% 48%,#29343a 0%,#11191d 32%,#070a0d 76%);z-index:-3}
+.menu-window{position:absolute;inset:0 0 0 35%;overflow:hidden;z-index:-2}
+.menu-window:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080c0f 0%,transparent 35%),linear-gradient(0deg,#080c0f,transparent 35%,#080c0f);z-index:2}
+.window-snow{position:absolute;inset:-25%;background-image:radial-gradient(2px 2px at 20% 30%,#e2e8e5 50%,transparent 60%),radial-gradient(1px 1px at 62% 70%,#dce5e7 50%,transparent 60%),radial-gradient(2px 2px at 85% 18%,#fff 50%,transparent 60%);background-size:150px 130px;opacity:.4;animation:menuSnow 12s linear infinite}
+.menu-vignette{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0d 0%,#070a0dee 35%,#070a0d55 68%,#070a0d88 100%)}
+.menu-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(430px,.88fr) 1.12fr;align-items:center;width:min(1450px,94vw);height:100%;margin:auto;padding:7vh 2vw 8vh}
+.menu-copy{position:relative;z-index:3;padding-left:2vw;max-width:650px}
+.menu-topline{padding-bottom:18px;border-bottom:1px solid #a78b6038;font-size:9px;letter-spacing:.18em}
+.menu-kicker{margin:clamp(38px,7vh,78px) 0 18px;color:#bda274;font-size:9px;letter-spacing:.25em}
+.menu-kicker i{display:inline-block;width:22px;height:1px;background:#b38b53;vertical-align:middle;margin-right:8px}
+.menu-copy h1{margin:0;font:400 clamp(54px,7vw,102px)/.9 Georgia,serif;letter-spacing:.035em;color:#e2d9c8;text-shadow:0 4px 25px #000}
+.menu-copy h1 span{display:block;margin-top:12px;color:#b68b50;font:400 .75em/1 'Courier New',monospace;letter-spacing:.22em}
+.menu-subtitle{display:flex;align-items:center;gap:14px;margin:27px 0;color:#9c8969;font-size:9px;letter-spacing:.32em}
+.menu-subtitle span{height:1px;width:34px;background:#9c896966}
+.menu-lead{margin:0 0 27px!important;font:italic 17px/1.8 Georgia,serif!important;color:#c2b8a5!important;letter-spacing:.03em!important}
+.menu-ticket{display:flex;width:min(440px,100%);margin-bottom:28px;border-top:1px solid #a68a5c55;border-bottom:1px solid #a68a5c55}
+.menu-ticket div{flex:1;padding:12px;border-right:1px solid #a68a5c33}.menu-ticket div:first-child{padding-left:0}.menu-ticket div:last-child{border:0}
+.menu-ticket small,.menu-ticket b{display:block}.menu-ticket small{font-size:8px;letter-spacing:.14em;color:#847966;margin-bottom:7px}.menu-ticket b{font-size:12px;font-weight:400;letter-spacing:.1em;color:#d4bd91}
+.menu-copy button{width:min(330px,100%);height:54px;display:flex;justify-content:space-between;align-items:center;padding:0 19px;border:1px solid #b18b54;background:linear-gradient(100deg,#3b2c1a,#171613);box-shadow:0 0 30px #b18b5422;color:#e8d1a7;font-size:10px;letter-spacing:.22em}
+.menu-copy button b{font-size:18px;font-weight:400;color:#d2a96c;transition:transform .25s}.menu-copy button:hover{background:linear-gradient(100deg,#624522,#211b13);box-shadow:0 0 40px #d4a75a44}.menu-copy button:hover b{transform:translate(4px,-3px)}
+.menu-bottom{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;font-size:8px;letter-spacing:.13em;color:#797365}
+.menu-art{position:relative;height:min(76vh,720px);min-height:400px;display:flex;align-items:center;justify-content:center}
+.menu-train{width:115%;max-width:760px;filter:drop-shadow(0 24px 35px #000c);animation:trainDrift 7s ease-in-out infinite}
+@keyframes trainDrift{0%,100%{transform:translateY(0)}50%{transform:translate(-7px,3px)}}
+.menu-art-label{position:absolute;top:9%;right:7%;z-index:2;color:#aa9879;font-size:8px;letter-spacing:.2em}.menu-art-label span{color:#bb8d4e;margin:0 6px}
+.menu-platform-line{position:absolute;bottom:15%;left:0;right:-10%;height:1px;background:linear-gradient(90deg,transparent,#9b794b88,transparent);box-shadow:0 0 22px #d8aa5c33}
+.menu-art-caption{position:absolute;bottom:8%;right:3%;font-size:8px;letter-spacing:.18em;color:#8f8068}
+.menu-stamp{top:15%;right:9%;z-index:3;width:84px;height:84px;border-color:#b18b5477;color:#b18b54;background:#0b0d0d77}
+.menu-version{left:50%;transform:translateX(-50%);bottom:3.5%;white-space:nowrap}
+@media(max-width:900px){.menu-layout{grid-template-columns:1fr;width:90vw;padding:8vh 0}.menu-copy{padding:0 4vw}.menu-art{position:absolute;right:-16%;bottom:1%;width:65%;height:48%;min-height:240px;opacity:.55}.menu-copy h1{font-size:clamp(56px,11vw,88px)}.menu-kicker{margin-top:5vh}}
+@media(max-width:560px){.menu-topline{font-size:7px}.menu-topline span:last-child{display:none}.menu-art{right:-28%;width:95%;opacity:.35}.menu-ticket{max-width:360px}.menu-copy h1{font-size:58px}.menu-copy{padding:0 5vw}.menu-version{font-size:7px}.menu-bottom{gap:10px;flex-direction:column}}
+.scare-overlay{position:absolute;z-index:20;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse,#8a6a3a55,#030405 72%);transition:opacity .045s}
+.scare-overlay.active{opacity:1;visibility:visible;animation:scareJolt .52s steps(2,end)}
+.scare-clock{position:relative;width:min(38vw,290px);aspect-ratio:1;border:13px solid #80643b;border-radius:50%;background:radial-gradient(circle at 40% 35%,#806b4d,#211b14 68%,#090909);box-shadow:0 0 0 5px #0a0908,0 0 70px #d09b4a99,inset 0 0 40px #000}
+.scare-clock:before{content:"";position:absolute;inset:9%;border:2px dashed #c4a16b;border-radius:50%}
+.scare-clock i{position:absolute;top:36%;width:13%;height:18%;background:#020202;border-radius:50%;left:23%}.scare-clock i:nth-child(2){left:64%}
+.scare-clock b{position:absolute;left:30%;top:67%;width:40%;height:5%;border-bottom:7px solid #050505;border-radius:50%}
+.scare-caption{font:bold clamp(12px,2vw,19px) 'Courier New',monospace;letter-spacing:.3em;color:#e1c18a;text-shadow:0 2px 12px #000}
+@keyframes scareJolt{0%{transform:translate(0)}15%{transform:translate(-10px,5px)}30%{transform:translate(8px,-4px)}45%{transform:translate(-6px,-2px)}60%{transform:translate(4px,3px)}100%{transform:translate(0)}}
