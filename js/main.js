@@ -122,9 +122,15 @@ function animate(now){
     if(!hiding){lastSeenX=player.x;lastSeenZ=player.z;stateTimer=4.5;}
     const tx=hiding?lastSeenX:player.x,tz=hiding?lastSeenZ:player.z;
     const vx=tx-conductor.position.x,vz=tz-conductor.position.z,len=Math.max(.001,Math.hypot(vx,vz));
-    const speed=hiding?1.25:2.65;
-    conductor.position.x=clamp(conductor.position.x+vx/len*speed*dt,-.38,.38);
-    conductor.position.z=clamp(conductor.position.z+vz/len*speed*dt,-17.4,17.4);
+    const speed=hiding?1.05:2.25;
+    // Maintain personal space and prevent the inspector from clipping through the player.
+    const stopDistance=hiding?1.65:1.28;
+    const travel=Math.max(0,len-stopDistance);
+    if(travel>0.001){
+     const step=Math.min(travel,speed*dt);
+     conductor.position.x=clamp(conductor.position.x+vx/len*step,-.34,.34);
+     conductor.position.z=clamp(conductor.position.z+vz/len*step,-17.4,17.4);
+    }
     conductor.rotation.y=Math.atan2(vx,vz);
     if(hiding&&threat>2.2){conductorState='search';stateTimer=3.8;}
     else if(stateTimer<=0){conductorState='search';stateTimer=3.8;}
@@ -136,7 +142,7 @@ function animate(now){
     else if(stateTimer<=0){conductorState='patrol';}
    }
    threat=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
-   if(conductorState==='chase'&&threat<1.18&&attackCooldown===0){
+   if(conductorState==='chase'&&threat<1.52&&attackCooldown===0){
     attackCooldown=5.5;conductorState='search';stateTimer=2.5;
     story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе…',7);
     audio.heartbeat();

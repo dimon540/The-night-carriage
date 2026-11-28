@@ -9,13 +9,36 @@ function canvasTexture(draw,w=256,h=256){
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapNearestFilter;t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function woodTexture(){
- return canvasTexture((c,w,h)=>{c.fillStyle='#49372a';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const y=Math.random()*h;c.fillStyle=i%3?'rgba(13,8,5,.16)':'rgba(190,139,82,.12)';c.fillRect(0,y,w,1+Math.random()*3)}for(let i=0;i<30;i++){c.fillStyle='rgba(5,4,3,.18)';c.fillRect(Math.random()*w,0,1,h)}});
+ return canvasTexture((c,w,h)=>{
+  c.fillStyle='#49372a';c.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=32){c.fillStyle='rgba(15,9,5,.22)';c.fillRect(x,0,2,h);c.fillStyle='rgba(190,143,91,.10)';c.fillRect(x+5,0,1,h);}
+  for(let i=0;i<95;i++){const y=Math.random()*h;c.strokeStyle=i%4?'rgba(15,9,5,.24)':'rgba(205,158,105,.17)';c.lineWidth=1+Math.random()*2;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(w*.3,y-5,w*.65,y+6,w,y+Math.random()*4);c.stroke();}
+  for(let i=0;i<24;i++){const x=Math.random()*w,y=Math.random()*h;c.fillStyle='rgba(8,6,4,.22)';c.beginPath();c.ellipse(x,y,3+Math.random()*8,2+Math.random()*4,0,0,Math.PI*2);c.fill();}
+ });
 }
 function fabricTexture(){
- return canvasTexture((c,w,h)=>{c.fillStyle='#303b38';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){c.fillStyle=(x+y)%16?'rgba(0,0,0,.10)':'rgba(180,165,125,.08)';c.fillRect(x,y,4,4)}});
+ return canvasTexture((c,w,h)=>{
+  c.fillStyle='#34423e';c.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){c.fillStyle=(x+y)%8?'rgba(4,8,7,.18)':'rgba(181,166,133,.13)';c.fillRect(x,y,2,2);}
+  for(let y=0;y<h;y+=24){c.fillStyle='rgba(12,18,16,.20)';c.fillRect(0,y,w,2);}
+  for(let i=0;i<140;i++){c.fillStyle='rgba(190,177,143,.10)';c.fillRect(Math.random()*w,Math.random()*h,1,2);}
+ });
 }
 function metalTexture(){
- return canvasTexture((c,w,h)=>{c.fillStyle='#343638';c.fillRect(0,0,w,h);for(let i=0;i<500;i++){c.fillStyle=i%2?'rgba(0,0,0,.12)':'rgba(220,210,190,.05)';c.fillRect(Math.random()*w,Math.random()*h,1,1)}});
+ return canvasTexture((c,w,h)=>{
+  c.fillStyle='#393a39';c.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=12){c.fillStyle='rgba(0,0,0,.17)';c.fillRect(0,y,w,1);}
+  for(let i=0;i<420;i++){const x=Math.random()*w,y=Math.random()*h;c.fillStyle=i%3?'rgba(0,0,0,.16)':'rgba(222,211,184,.13)';c.fillRect(x,y,1+Math.random()*5,1);}
+  for(let i=0;i<18;i++){c.strokeStyle='rgba(180,166,137,.12)';c.beginPath();const x=Math.random()*w,y=Math.random()*h;c.moveTo(x,y);c.lineTo(x+8+Math.random()*22,y-2+Math.random()*4);c.stroke();}
+ });
+}
+function floorTexture(){
+ return canvasTexture((c,w,h)=>{
+  c.fillStyle='#292725';c.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=32){c.fillStyle='rgba(8,7,6,.55)';c.fillRect(0,y,w,3);c.fillStyle='rgba(151,130,101,.10)';c.fillRect(0,y+4,w,1);}
+  for(let x=0;x<w;x+=64){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,0,2,h);}
+  for(let i=0;i<380;i++){c.fillStyle=i%2?'rgba(0,0,0,.17)':'rgba(173,153,121,.08)';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1);}
+ });
 }
 function coatTexture(){
  return canvasTexture((c,w,h)=>{
@@ -29,7 +52,7 @@ export function buildTrain(scene){
  const mats={
   wall:new THREE.MeshStandardMaterial({color:0x51483c,roughness:.98,map:woodTexture()}),
   darkWood:new THREE.MeshStandardMaterial({color:0x38291f,roughness:.9,map:woodTexture()}),
-  floor:new THREE.MeshStandardMaterial({color:0x292622,roughness:1,map:metalTexture()}),
+  floor:new THREE.MeshStandardMaterial({color:0x77716a,roughness:.94,map:floorTexture()}),
   ceiling:new THREE.MeshStandardMaterial({color:0x242321,roughness:1}),
   fabric:new THREE.MeshStandardMaterial({color:0x45534d,roughness:1,map:fabricTexture()}),
   brass:new THREE.MeshStandardMaterial({color:0x8a7047,metalness:.65,roughness:.45}),
@@ -43,6 +66,21 @@ export function buildTrain(scene){
  box(4.8,.25,38,mats.ceiling,0,3.35,0,car,false);
  box(.18,3.35,38,mats.wall,-2.4,1.67,0,car);
  box(.18,3.35,38,mats.wall,2.4,1.67,0,car);
+ // Authentic aged passenger-carriage finish: timber wainscot, inset panels and brass trim.
+ for(const side of [-1,1]){
+  for(let z=-17;z<=17;z+=2.8){
+   box(.025,1.12,2.55,mats.darkWood,side*2.285,.72,z,car,false);
+   box(.028,.055,2.58,mats.brass,side*2.265,1.30,z,car,false);
+   box(.028,.045,2.58,mats.brass,side*2.265,.16,z,car,false);
+   box(.03,1.02,.045,mats.brass,side*2.255,.72,z-1.27,car,false);
+   box(.03,1.02,.045,mats.brass,side*2.255,.72,z+1.27,car,false);
+  }
+  box(.045,.24,36,mats.metal,side*2.27,.16,0,car,false);
+  box(.075,.075,35,mats.brass,side*1.98,1.12,0,car,false);
+ }
+ const runnerMat=new THREE.MeshStandardMaterial({color:0x34332f,roughness:1,map:fabricTexture()});
+ box(1.12,.018,37,runnerMat,0,.125,0,car,false);
+ for(let z=-17;z<=17;z+=4.5)box(2.2,.025,.055,mats.metal,0,.14,z,car,false);
  // Corridor wall panels and ceiling ribs.
  for(let z=-18;z<=18;z+=2){
   box(.035,2.85,.045,mats.darkWood,-2.29,1.65,z,car,false);
