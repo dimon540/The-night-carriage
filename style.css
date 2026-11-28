@@ -115,3 +115,16 @@
 .cinema-skip:hover{background:#211b13;color:#ead4aa}
 @keyframes cinemaFadeIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.menu-train,.menu-window:after,.menu-atmosphere:after,.menu-copy h1{animation:none}}
+
+.look-setting{display:flex;align-items:center;gap:12px;width:min(330px,100%);margin-top:15px;color:#8e8069;font-size:8px;letter-spacing:.12em}
+.look-setting input{flex:1;min-width:65px;accent-color:#bd9257;cursor:pointer}
+.look-setting span{width:58px;text-align:right;color:#c1a477}
+.menu-window{background:repeating-linear-gradient(90deg,transparent 0 11%,#dce7e510 11.2% 11.5%),linear-gradient(90deg,transparent,#17232b44)}
+.menu-art:after{content:"";position:absolute;inset:10% 0 5%;pointer-events:none;background:radial-gradient(ellipse at 55% 56%,#d8a75a22,transparent 42%);animation:headlightPulse 5.2s ease-in-out infinite}
+.menu-train{animation:trainDrift 7s ease-in-out infinite,trainApproach 18s ease-in-out infinite}
+.menu-window .window-snow{animation:menuSnow 5s linear infinite}
+.menu-copy button{position:relative;overflow:hidden}
+.menu-copy button:after{content:"";position:absolute;top:-50%;left:-60%;width:30%;height:200%;transform:rotate(20deg);background:#fff2;transition:left .7s}
+.menu-copy button:hover:after{left:130%}
+@keyframes headlightPulse{0%,100%{opacity:.35}45%{opacity:.9}52%{opacity:.2}58%{opacity:.7}}
+@media(max-width:560px){.look-setting{font-size:7px}}

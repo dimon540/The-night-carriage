@@ -1,5 +1,5 @@
 export class AudioEngine {
- constructor(){this.context=null;this.master=null;this.nodes=[];this.interval=null;this.ambientTimer=null;this.started=false;this.paused=false;this.heartbeatMode=false;}
+ constructor(){this.context=null;this.master=null;this.nodes=[];this.interval=null;this.ambientTimer=null;this.started=false;this.paused=false;this.heartbeatMode=false;this.musicNodes=[];this.musicGain=null;}
  start(){
   if(this.started){this.setPaused(false);return;}
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
@@ -10,7 +10,16 @@ export class AudioEngine {
   const buffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
   const windSource=c.createBufferSource(),filter=c.createBiquadFilter(),wind=c.createGain();windSource.buffer=buffer;windSource.loop=true;filter.type='lowpass';filter.frequency.value=310;wind.gain.value=.035;windSource.connect(filter);filter.connect(wind);wind.connect(this.master);windSource.start();this.nodes.push(windSource,filter,wind);
   const gust=c.createOscillator(),gg=c.createGain();gust.frequency.value=.055;gg.gain.value=.025;gust.connect(gg);gg.connect(wind.gain);gust.start();this.nodes.push(gust,gg);
-  this.started=true;this.startRailRhythm();this.scheduleCarriageSounds();
+  this.started=true;this.startRailRhythm();this.startMusic();this.scheduleCarriageSounds();
+ }
+ startMusic(){
+  if(!this.context||this.musicGain)return;
+  const c=this.context;this.musicGain=c.createGain();this.musicGain.gain.value=.0001;this.musicGain.connect(this.master);
+  this.musicGain.gain.setTargetAtTime(.34,c.currentTime,3.5);
+  const pad=[55,82.41,110.0];
+  pad.forEach((hz,i)=>{const o=c.createOscillator(),g=c.createGain(),filter=c.createBiquadFilter();o.type=i===1?'triangle':'sine';o.frequency.value=hz;o.detune.value=i===2?7:-4;filter.type='lowpass';filter.frequency.value=220;g.gain.value=[.12,.045,.025][i];o.connect(filter);filter.connect(g);g.connect(this.musicGain);o.start();this.musicNodes.push(o,g,filter);});
+  const pulse=c.createOscillator(),pg=c.createGain();pulse.type='sine';pulse.frequency.value=.09;pg.gain.value=.035;pulse.connect(pg);pg.connect(this.musicGain.gain);pulse.start();this.musicNodes.push(pulse,pg);
+  this.musicTimer=setInterval(()=>{if(!this.paused&&Math.random()<.52){const n=[196,207.65,233.08,311.13][Math.floor(Math.random()*4)];this.tone(n,1.8,'sine',.012);}},5200);
  }
  startRailRhythm(){clearInterval(this.interval);if(this.paused||this.heartbeatMode)return;this.interval=setInterval(()=>{this.tone(92,.045,'triangle',.018);setTimeout(()=>this.tone(58,.065,'sine',.018),95);},720);}
  scheduleCarriageSounds(){if(this.ambientTimer)clearTimeout(this.ambientTimer);if(!this.started||this.paused)return;this.ambientTimer=setTimeout(()=>{if(!this.paused&&Math.random()<.48)this.carriageCreak();this.scheduleCarriageSounds();},6500+Math.random()*5000);}
@@ -27,6 +36,9 @@ export class AudioEngine {
   this.tone(crouched?185:145,.045,'triangle',.035);
   this.noiseBurst(.075,crouched?.018:.045,crouched?650:520);
  }
+ conductorSteps(distance=5){const level=Math.max(.008,.075*(1-distance/14));this.tone(48,.18,'sine',level);setTimeout(()=>this.noiseBurst(.09,level*.5,180),120);}
+ whisper(){if(!this.context||this.paused)return;this.noiseBurst(.85,.018,360);this.tone(240,.65,'sine',.008);}
+ tensionHit(){this.tone(34,1.4,'sine',.11);this.noiseBurst(.5,.025,190);}
  wheelClack(){this.tone(92,.045,'triangle',.018);setTimeout(()=>this.tone(58,.065,'sine',.018),95);}
  metalRattle(){this.noiseBurst(.18,.035,1250);this.tone(760,.05,'triangle',.018);}
  carriageCreak(){this.tone(155,.7,'sawtooth',.018);this.tone(163,.55,'sine',.018);}
@@ -35,6 +47,6 @@ export class AudioEngine {
  paper(){this.noiseBurst(.12,.018,2400);this.tone(520,.035,'triangle',.025);}
  scare(){if(!this.context||this.paused)return;this.tone(42,.42,'sawtooth',.2);this.noiseBurst(.25,.1,900);}
  heartbeat(){if(!this.context)return;this.heartbeatMode=true;clearInterval(this.interval);this.interval=setInterval(()=>{this.tone(58,.22,'sine',.16);setTimeout(()=>this.tone(49,.18,'sine',.13),240);},1050);}
- setPaused(value){this.paused=value;if(!this.context)return;if(value){this.context.suspend();clearInterval(this.interval);if(this.ambientTimer)clearTimeout(this.ambientTimer);}else{this.context.resume();if(this.heartbeatMode)this.heartbeat();else this.startRailRhythm();this.scheduleCarriageSounds();}}
- stop(){clearInterval(this.interval);if(this.ambientTimer)clearTimeout(this.ambientTimer);if(this.context)this.context.close();this.started=false;}
+ setPaused(value){this.paused=value;if(!this.context)return;if(value){this.context.suspend();clearInterval(this.interval);clearInterval(this.musicTimer);if(this.ambientTimer)clearTimeout(this.ambientTimer);}else{this.context.resume();if(this.heartbeatMode)this.heartbeat();else this.startRailRhythm();if(this.musicGain){this.musicTimer=setInterval(()=>{if(!this.paused&&Math.random()<.52)this.tone([196,207.65,233.08,311.13][Math.floor(Math.random()*4)],1.8,'sine',.012);},5200);}this.scheduleCarriageSounds();}}
+ stop(){clearInterval(this.musicTimer);clearInterval(this.interval);if(this.ambientTimer)clearTimeout(this.ambientTimer);if(this.context)this.context.close();this.started=false;}
 }

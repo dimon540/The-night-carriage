@@ -14,6 +14,9 @@ const scareOverlay=document.querySelector('#scare-overlay');
 const cinematic=document.querySelector('#cinematic');
 const cinemaLine=document.querySelector('#cinema-line');
 const cinemaSkip=document.querySelector('#cinema-skip');
+const sensitivityInput=document.querySelector('#look-sensitivity');
+const sensitivityValue=document.querySelector('#look-value');
+if(sensitivityInput){sensitivityInput.addEventListener('input',()=>{lookSensitivity=Number(sensitivityInput.value)*.0001;sensitivityValue.textContent=Number(sensitivityInput.value)<7?'НИЗКАЯ':Number(sensitivityInput.value)>13?'ВЫСОКАЯ':'СРЕДНЯЯ';});}
 const clock=document.querySelector('#clock');
 const objective=document.querySelector('#objective');
 const scene=new THREE.Scene();
@@ -36,7 +39,7 @@ const audio=new AudioEngine();
 
 const keys=new Set();
 const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),height:1.62};
-let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0;
+let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0,lookSensitivity=.0009,lastPointerX=null,lastPointerY=null,pressureTimer=10,pressureCooldown=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
 let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
@@ -88,7 +91,8 @@ function finishOpening(){
  cinematic.setAttribute('aria-hidden','true');
  crosshair.style.display='block';active=true;
  story.say('Вы просыпаетесь на полустанке. За окном — снег и чёрные деревья. Часы показывают 04:17.',7);
- renderer.domElement.requestPointerLock?.();
+ // Pointer lock is optional: trackpad users can look around with ordinary cursor movement.
+ lastPointerX=null;lastPointerY=null;
 }
 function runOpeningCinematic(){
  cinematic.classList.add('active','phase-1');cinematic.setAttribute('aria-hidden','false');
@@ -115,9 +119,18 @@ function begin(){
 }
 startButton.addEventListener('click',begin);
 cinemaSkip.addEventListener('click',finishOpening);
-resumeButton.addEventListener('click',()=>{setPaused(false);renderer.domElement.requestPointerLock?.()});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&active&&intro.classList.contains('hidden'))setPaused(true)});
-document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0021;player.pitch=clamp(player.pitch-e.movementY*.0018,-.72,.72)});
+resumeButton.addEventListener('click',()=>{setPaused(false);lastPointerX=null;lastPointerY=null});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;});
+document.addEventListener('mousemove',e=>{
+ if(!active||cinematic.classList.contains('active')){lastPointerX=e.clientX;lastPointerY=e.clientY;return;}
+ if(locked){player.yaw-=e.movementX*lookSensitivity;player.pitch=clamp(player.pitch-e.movementY*lookSensitivity*.78,-.72,.72);return;}
+ if(lastPointerX!==null&&lastPointerY!==null){
+  const dx=clamp(e.clientX-lastPointerX,-70,70),dy=clamp(e.clientY-lastPointerY,-70,70);
+  player.yaw-=dx*lookSensitivity;player.pitch=clamp(player.pitch-dy*lookSensitivity*.78,-.72,.72);
+ }
+ lastPointerX=e.clientX;lastPointerY=e.clientY;
+});
+document.addEventListener('pointerlockerror',()=>{locked=false;lastPointerX=null;lastPointerY=null;});
 document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Escape'&&active)setPaused(true)});
 document.addEventListener('keyup',e=>keys.delete(e.code));
 document.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE'&&active){interact();}if((e.code==='KeyC'||e.code==='ControlLeft'||e.code==='ControlRight')&&active&&!hiding){crouched=!crouched;player.height=crouched?1.05:1.62;story.say(crouched?'Вы пригнулись. Шаги звучат тише.':'Вы выпрямились.');}});
@@ -139,6 +152,14 @@ function animate(now){
  const dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
  if(active){
   const moving=hiding?false:move(dt);
+  pressureTimer-=dt;pressureCooldown=Math.max(0,pressureCooldown-dt);
+  if(act>=2&&!finale&&pressureTimer<=0&&pressureCooldown<=0){
+   const roll=Math.random();
+   if(roll<.34){audio.conductorSteps(Math.max(2,Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z)));story.say('Из соседнего вагона доносятся тяжёлые шаги. Но соседнего вагона нет.',4);}
+   else if(roll<.68){audio.whisper();story.say('В динамике шепчут ваше имя. Когда вы прислушиваетесь — звук обрывается.',4);}
+   else {audio.tensionHit();story.say('Стук колёс на мгновение сбивается. Один удар звучит прямо за вашей спиной.',4);}
+   pressureTimer=22+Math.random()*24;pressureCooldown=34;
+  }
   footstepTimer-=dt;
   if(moving&&!hiding&&footstepTimer<=0){audio.footsteps(crouched);footstepTimer=crouched ? .68 : ((keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .30 : .43);}
   if(!moving)footstepTimer=Math.min(footstepTimer,.12);
@@ -211,6 +232,9 @@ function animate(now){
   p.needsUpdate=true;
   if(act!==4&&!finale){outsideWorld.position.z-=dt*8.5;if(outsideWorld.position.z< -40)outsideWorld.position.z+=80;}
   if(act===4){outsideWorld.position.z=0;}
+  // Subtle instability: the carriage breathes, but never shakes continuously.
+  const pressure=act>=2&&!finale&&conductorState!=='patrol'?1:0;
+  camera.rotation.z=Math.sin(elapsed*1.7)*.0015+pressure*Math.sin(elapsed*8)*.0025;
   clock.textContent='04:'+String(17+Math.floor(elapsed/60)%43).padStart(2,'0');
  }
  renderer.render(scene,camera);

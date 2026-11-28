@@ -27,6 +27,7 @@
           <p class="menu-lead">Ночной рейс. Один пассажир.<br>Кто-то уже проверяет билеты.</p>
           <div class="menu-ticket"><div><small>ОТПРАВЛЕНИЕ</small><b>04:17</b></div><div><small>МАРШРУТ</small><b>НЕИЗВЕСТЕН</b></div><div><small>ПАССАЖИРЫ</small><b>01</b></div></div>
           <button id="start"><span>ВОЙТИ В ВАГОН</span><b>↗</b></button>
+          <div class="look-setting"><label for="look-sensitivity">ЧУВСТВИТЕЛЬНОСТЬ ТАЧПАДА</label><input id="look-sensitivity" type="range" min="3" max="18" value="9"><span id="look-value">СРЕДНЯЯ</span></div>
           <div class="menu-bottom"><span>НАУШНИКИ РЕКОМЕНДУЮТСЯ</span><span>ОДИН БИЛЕТ · БЕЗ ОБРАТНОГО ПУТИ</span></div>
         </div>
         <div class="menu-art" aria-hidden="true">
@@ -61,7 +62,7 @@
     <div class="prompt" id="prompt"></div>
     <div class="dialogue" id="dialogue" aria-live="polite"></div>
     <div class="objective" id="objective">ОСМОТРИТЕСЬ. ПОЕЗД УЖЕ ИДЁТ.</div>
-    <div class="help" id="help">W A S D — движение <i>·</i> МЫШЬ — осмотр <i>·</i> E — действие <i>·</i> C — присесть</div>
+    <div class="help" id="help">W A S D — движение <i>·</i> ТАЧПАД — осмотр <i>·</i> E — действие <i>·</i> C — присесть</div>
     <div class="letterbox top"></div><div class="letterbox bottom"></div>
     <div class="pause" id="pause"><div>ПОЕЗД НЕ ОСТАНАВЛИВАЕТСЯ</div><button id="resume">ПРОДОЛЖИТЬ</button></div>
   </main>
