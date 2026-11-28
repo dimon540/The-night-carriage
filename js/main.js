@@ -120,11 +120,11 @@ const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),heig
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0,footstepTimer=0,lookSensitivity=.00135,lastPointerX=null,lastPointerY=null,pressureTimer=10,pressureCooldown=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
-let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
+let hiding=false,crouched=false,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
 let hideHold=0,patrolSurvived=false,conductorFootstepTimer=1.4;
 let conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
-let respawnGrace=0,actStartedAt=0,noteRead=false;
-let scareBusy=false,scareOneDone=false,scareTwoDone=false,scareThreeDone=false;
+let respawnGrace=0,actStartedAt=0;
+let scareBusy=false,scareOneDone=false;
 function triggerScare(caption='ВАШ БИЛЕТ ПРОСРОЧЕН'){
  if(scareBusy||!active)return;scareBusy=true;scareOverlay.querySelector('.scare-caption').textContent=caption;scareOverlay.classList.add('active');audio.scare();
  window.setTimeout(()=>{scareOverlay.classList.remove('active');scareBusy=false;},620);
@@ -149,8 +149,8 @@ function interact(){
  const action=nearestAction();if(!action)return;
  if(action.type==='hide'){hiding=true;hideHold=0;gameRoot.classList.add('hiding');player.height=.82;story.say('Вы затаились. Сквозь узкую щель виден только пол коридора. Не шевелитесь.');return;}
  const obj=action.object;obj.userData.active=false;obj.visible=false;
- if(obj.userData.kind==='ticket'){tickets++;if(act===2&&patrolSurvived){act=3;story.say('АКТ III — БИЛЕТЫ. Первый билет холоден, будто его только что вынули изо льда. Найдите ещё два. И не задерживайтесь под светом фонаря.',9);objective.textContent='АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';}else story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3&&patrolSurvived){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}else if(tickets===3){story.say('Три билета собраны. Но шаги всё ещё рядом. Сначала переждите обход в укрытии.');}}
- else if(obj.userData.kind==='note'){audio.paper();noteRead=true;if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — СПРЯЧЬТЕСЬ И ПЕРЕЖДИТЕ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Найдите нижнюю полку, спрячьтесь и переждите шаги.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
+ if(obj.userData.kind==='ticket'){tickets++;story.say('Билет найден: '+obj.userData.label+'. ('+tickets+'/3)');audio.paper();if(tickets===3&&patrolSurvived){story.say('Три билета. На каждом прокол от старого компостера. Теперь нужно добраться до купе проводника.');objective.textContent='АКТ III — НАЙДИТЕ КУПЕ ПРОВОДНИКА';}else if(tickets===3){story.say('Три билета собраны. Но шаги всё ещё рядом. Сначала переждите обход в укрытии.');}}
+ else if(obj.userData.kind==='note'){audio.paper();if(act===1){act=2;actStartedAt=elapsed;objective.textContent='АКТ II — СПРЯЧЬТЕСЬ И ПЕРЕЖДИТЕ ОБХОД';story.say('Записка дрожит в пальцах. Из конца вагона отвечает сухой двойной щелчок. Кто-то начал обход. Найдите нижнюю полку, спрячьтесь и переждите шаги.');audio.composterClick();}else story.say('«Не выходи в коридор, когда услышишь щелчок компостера. Ложись и не дыши». Почерк дрожит. Чернила ещё не высохли.');}
  else if(obj.userData.kind==='clue'){audio.paper();story.say(obj.userData.message,9);}
  else story.say('Бумага влажная и холодная. На ней проступает надпись: «Станция: Память».');
 }
