@@ -310,3 +310,14 @@
 .ending button{margin-top:42px;padding:13px 20px;border:1px solid #8b7857;background:#171713;color:#d8c59e;font:10px 'Courier New',monospace;letter-spacing:.18em;cursor:pointer;transition:background .25s,border-color .25s}
 .ending button:hover{background:#30271b;border-color:#c9ad79}
 @media(max-width:560px){.inventory{top:10%;right:4%;font-size:8px}.ending p{font-size:11px}}
+
+/* Prologue shots: the story moves through distinct visual memories. */
+.cinematic.phase-1 .station{opacity:1;transform:scale(1.08)}
+.cinematic.phase-2 .carriage{opacity:1;transform:scale(1.02) translateX(-1%)}
+.cinematic.phase-3 .cinema-shadow{opacity:1}
+.cinematic.phase-4 .carriage{opacity:1;filter:brightness(.48) sepia(.18);transform:scale(1.1) translateX(1%)}
+.cinematic.phase-4 .carriage:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 25%,#d8c39b16 49%,transparent 72%);animation:reflectionSweep 2.8s ease-in-out infinite}
+.cinematic.phase-5 .station{opacity:1;filter:brightness(.28) blur(1px)}
+.cinematic.phase-5 .cinema-shadow{opacity:.8;transform:translateX(18%) scale(.82);filter:blur(2px)}
+.cinematic.phase-5 .cinema-shadow:after{opacity:0}
+@keyframes reflectionSweep{0%,100%{transform:translateX(-35%);opacity:0}35%,65%{opacity:1}100%{transform:translateX(35%)}}
