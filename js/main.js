@@ -70,13 +70,14 @@ for(let k=0;k<2;k++){
  const rail=new THREE.Mesh(new THREE.BoxGeometry(55,.12,.14),edge);rail.position.set(0,.18,-4.5+k*.95);menuScene.add(rail);
  for(let i=0;i<35;i++){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,1.8),new THREE.MeshStandardMaterial({color:0x171718}));sleeper.position.set(-17+i,-.02,-4.95);menuScene.add(sleeper);}
 }
-for(let i=0;i<8;i++){
- const x=-18+i*5.2;
- const column=new THREE.Mesh(new THREE.BoxGeometry(.22,7,.22),new THREE.MeshStandardMaterial({color:0x242b2e,metalness:.45,roughness:.65}));
- column.position.set(x,3.5,8.5);menuScene.add(column);
- const beam=new THREE.Mesh(new THREE.BoxGeometry(5.3,.2,.25),edge);beam.position.set(x+2.5,6.9,8.5);menuScene.add(beam);
- const bulb=new THREE.PointLight(0xd9b477, i===3?32:18, i===3?17:12,2);bulb.position.set(x,6.45,7.9);menuScene.add(bulb);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xffd99b}));lamp.position.copy(bulb.position);menuScene.add(lamp);
+// Station canopy recedes into the background, keeping the train silhouette clear.
+for(let i=0;i<5;i++){
+ const x=-16+i*8;
+ const column=new THREE.Mesh(new THREE.BoxGeometry(.18,6,.18),new THREE.MeshStandardMaterial({color:0x242b2e,metalness:.45,roughness:.65}));
+ column.position.set(x,3.1,14);menuScene.add(column);
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(8.2,.16,.22),edge);beam.position.set(x+4,6.1,14);menuScene.add(beam);
+ const bulb=new THREE.PointLight(0xd9b477,i===2?22:10,i===2?20:11,2);bulb.position.set(x+4,5.8,13.3);menuScene.add(bulb);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:0xffd99b}));lamp.position.copy(bulb.position);menuScene.add(lamp);
 }
 const clockCanvas=document.createElement('canvas');clockCanvas.width=512;clockCanvas.height=256;
 const cx=clockCanvas.getContext('2d');cx.fillStyle='#111719';cx.fillRect(0,0,512,256);cx.strokeStyle='#9b8058';cx.lineWidth=8;cx.strokeRect(8,8,496,240);
@@ -90,7 +91,7 @@ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),new THREE.MeshStanda
 const face=new THREE.Mesh(new THREE.CircleGeometry(.2,12),new THREE.MeshBasicMaterial({color:0xb28a52}));face.position.set(0,2.45,.29);shadowPerson.add(face);
 shadowPerson.position.set(-1,1,-.52);shadowPerson.scale.set(.65,.9,.65);menuScene.add(shadowPerson);
 const menuSnowCount=240,menuSnowPositions=new Float32Array(menuSnowCount*3);
-for(let i=0;i<menuSnowCount;i++){menuSnowPositions[i*3]=(Math.random()-.5)*55;menuSnowPositions[i*3+1]=Math.random()*16;menuSnowPositions[i*3+2]=(Math.random()-.5)*45;}
+for(let i=0;i<menuSnowCount;i++){menuSnowPositions[i*3]=(Math.random()-.5)*38;menuSnowPositions[i*3+1]=Math.random()*12;menuSnowPositions[i*3+2]=(Math.random()-.5)*32;}
 const menuSnowGeometry=new THREE.BufferGeometry();menuSnowGeometry.setAttribute('position',new THREE.BufferAttribute(menuSnowPositions,3));
 const menuSnow=new THREE.Points(menuSnowGeometry,new THREE.PointsMaterial({color:0xcbd3d7,size:.038,transparent:true,opacity:.48}));menuScene.add(menuSnow);
 const ambient=new THREE.AmbientLight(0xb0a99a,.62);scene.add(ambient);
@@ -348,7 +349,7 @@ function animate(now){
   menuCamera.position.x=13+Math.sin(t*.055)*.45;
   menuCamera.lookAt(-1,1.8,-1.5);
   const mp=menuSnow.geometry.attributes.position;
-  for(let i=0;i<mp.count;i++){let y=mp.getY(i)-dt*(.7+(i%5)*.13);let x=mp.getX(i)-dt*.32;if(y<0){y=16; x=(Math.random()-.5)*55;}mp.setY(i,y);mp.setX(i,x);}
+  for(let i=0;i<mp.count;i++){let y=mp.getY(i)-dt*(.35+(i%5)*.07);let x=mp.getX(i)-dt*.18;if(y<0){y=12; x=(Math.random()-.5)*38;}mp.setY(i,y);mp.setX(i,x);}
   mp.needsUpdate=true;
   renderer.render(menuScene,menuCamera);
  }else renderer.render(scene,camera);
