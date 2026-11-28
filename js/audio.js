@@ -10,12 +10,16 @@ export class AudioEngine {
   const c=this.context;
   if(c.state==='suspended')c.resume();
   this.menuGain=c.createGain();this.menuGain.gain.value=.0001;this.menuGain.connect(this.master);
-  this.menuGain.gain.setTargetAtTime(.48,c.currentTime,2.8);
+  this.menuGain.gain.setTargetAtTime(.82,c.currentTime,1.15);
   // A slow, uneasy harmonic bed: bowed low strings, distant glass tones and an irregular pulse.
-  const layers=[{f:55,type:'sine',g:.19,detune:-3},{f:82.41,type:'triangle',g:.075,detune:5},{f:110,type:'sine',g:.035,detune:-7},{f:164.81,type:'sine',g:.018,detune:9}];
-  layers.forEach((v,i)=>{const o=c.createOscillator(),filter=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();o.type=v.type;o.frequency.value=v.f;o.detune.value=v.detune;filter.type='lowpass';filter.frequency.value=i===0?145:330;g.gain.value=v.g;lfo.frequency.value=.035+i*.012;lg.gain.value=i===0?3:7;lfo.connect(lg);lg.connect(o.detune);o.connect(filter);filter.connect(g);g.connect(this.menuGain);o.start();lfo.start();this.menuNodes.push(o,filter,g,lfo,lg);});
-  const pulse=c.createOscillator(),pulseGain=c.createGain();pulse.type='sine';pulse.frequency.value=.075;pulseGain.gain.value=.022;pulse.connect(pulseGain);pulseGain.connect(this.menuGain.gain);pulse.start();this.menuNodes.push(pulse,pulseGain);
-  this.menuTimer=setInterval(()=>{if(!this.menuStarted||this.paused)return;const choices=[146.83,174.61,196,220,261.63];const f=choices[Math.floor(Math.random()*choices.length)];this.menuTone(f,3.8,.018);if(Math.random()<.28)this.menuTone(f*.5,5,.014);},6200+Math.random()*2200);
+  // Audible mid-range bowed chord bed; laptop speakers can reproduce these frequencies.
+  const layers=[{f:110,type:'sine',g:.24,detune:-5},{f:164.81,type:'triangle',g:.105,detune:4},{f:220,type:'sine',g:.075,detune:-7},{f:329.63,type:'sine',g:.035,detune:8},{f:440,type:'sine',g:.012,detune:-11}];
+  layers.forEach((v,i)=>{const o=c.createOscillator(),filter=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();o.type=v.type;o.frequency.value=v.f;o.detune.value=v.detune;filter.type='lowpass';filter.frequency.value=i<2?420:760;g.gain.value=v.g;lfo.frequency.value=.045+i*.013;lg.gain.value=i===0?5:9;lfo.connect(lg);lg.connect(o.detune);o.connect(filter);filter.connect(g);g.connect(this.menuGain);o.start();lfo.start();this.menuNodes.push(o,filter,g,lfo,lg);});
+  const bass=c.createOscillator(),bassGain=c.createGain();bass.type='sine';bass.frequency.value=55;bassGain.gain.value=.12;bass.connect(bassGain);bassGain.connect(this.menuGain);bass.start();this.menuNodes.push(bass,bassGain);
+  const pulse=c.createOscillator(),pulseGain=c.createGain();pulse.type='sine';pulse.frequency.value=.11;pulseGain.gain.value=.055;pulse.connect(pulseGain);pulseGain.connect(this.menuGain.gain);pulse.start();this.menuNodes.push(pulse,pulseGain);
+  const motif=[196,233.08,261.63,220,174.61,207.65];
+  let motifIndex=0;
+  this.menuTimer=setInterval(()=>{if(!this.menuStarted||this.paused)return;const f=motif[motifIndex++%motif.length];this.menuTone(f,4.8,.052);if(motifIndex%3===0)this.menuTone(f*.5,5.8,.025);},3900);
   this.menuStarted=true;
  }
  menuTone(freq,duration,gain){
@@ -23,7 +27,7 @@ export class AudioEngine {
   const c=this.context,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sine';o.frequency.value=freq;f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(gain,c.currentTime+1.1);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);o.connect(f);f.connect(g);g.connect(this.menuGain);o.start();o.stop(c.currentTime+duration+.1);
  }
 
- setSoundEnabled(value){this.soundEnabled=value;if(this.master)this.master.gain.setTargetAtTime(value?.24:0,this.context.currentTime,.12);}
+ setSoundEnabled(value){this.soundEnabled=value;if(!this.ensureContext())return;if(this.context.state==='suspended')this.context.resume();this.master.gain.setTargetAtTime(value?.42:0,this.context.currentTime,.12);}
  start(){
   if(this.started){this.setPaused(false);return;}
   if(!this.ensureContext())return;

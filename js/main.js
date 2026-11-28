@@ -101,7 +101,7 @@ const story=new Story(document.querySelector('#dialogue'),objective);
 const audio=new AudioEngine();
 intro.addEventListener('pointerdown',()=>audio.startMenuAmbient(),{once:true});
 const menuSoundButton=document.getElementById('menu-sound');
-menuSoundButton?.addEventListener('click',e=>{e.stopPropagation();audio.setSoundEnabled(!audio.soundEnabled);menuSoundButton.textContent=audio.soundEnabled?'ЗВУК: ВКЛ':'ЗВУК: ВЫКЛ';});
+menuSoundButton?.addEventListener('click',e=>{e.stopPropagation();if(!audio.menuStarted){audio.setSoundEnabled(true);audio.startMenuAmbient();menuSoundButton.textContent='ЗВУК: ВЫКЛ';return;}const enabled=audio.soundEnabled===false;audio.setSoundEnabled(enabled);menuSoundButton.textContent=enabled?'ЗВУК: ВЫКЛ':'ЗВУК: ВКЛ';});
 
 
 const keys=new Set();
