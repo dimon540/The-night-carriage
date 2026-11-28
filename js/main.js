@@ -35,7 +35,7 @@ const player={x:0,z:-16.8,yaw:Math.PI,pitch:0,velocity: new THREE.Vector3(),heig
 let active=false,locked=false,last=performance.now(),elapsed=0,walkPhase=0;
 const bounds={x:.68,minZ:-18.1,maxZ:18.15};
 const raycaster=new THREE.Raycaster();
-let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;
+let hiding=false,crouched=false,dialogueUntil=0,act=1,tickets=0,keyObtained=false,conductorUnlocked=false,alarmCooldown=0,finale=false;\nlet conductorState='patrol',stateTimer=0,attackCooldown=0,lastSeenZ=0,lastSeenX=0;
 function nearestAction(){
  if(hiding)return {label:'E — ВЫБРАТЬСЯ ИЗ УКРЫТИЯ',type:'exit'};
  let best=null,bestD=2.15;
@@ -100,12 +100,52 @@ function animate(now){
   if(act===2&&player.z>-3){act=3;story.say('АКТ III — БИЛЕТЫ. Половина ламп гаснет. Найдите три билета. Не позволяйте фонарю остановиться на вас.',8);objective.textContent='АКТ III — СОБЕРИТЕ ТРИ БИЛЕТА';}
   if(act===3&&player.z>10&&tickets===3){act=4;story.say('АКТ IV — ОСТАНОВКА. Поезд замедляется. Снег за окнами замирает. Контролёр ждёт у двери проводника. Пригнитесь и не шумите.',8);objective.textContent='АКТ IV — ДОБЕРИТЕСЬ ДО КУПЕ ПРОВОДНИКА';}
   if(act===3&&player.z>10&&tickets<3){objective.textContent='АКТ III — ОСТАЛОСЬ БИЛЕТОВ: '+(3-tickets);}
-  const patrolZ=-4+Math.sin(elapsed*.22)*8;conductor.position.z=patrolZ;conductor.position.x=Math.sin(elapsed*.31)*.24;conductor.rotation.y=Math.PI+Math.sin(elapsed*.3)*.18;
   conductor.visible=act>=2&&!finale;
-  conductorLight.intensity=4.2+Math.sin(elapsed*2.1)*.7;
-  const threat=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
+  conductorLight.intensity=conductorState==='chase'?7.2:4.2+Math.sin(elapsed*2.1)*.7;
   alarmCooldown=Math.max(0,alarmCooldown-dt);
-  if(threat<3.2&&!hiding&&!crouched&&alarmCooldown===0&&act>=2&&!finale){alarmCooldown=8;story.say('Фонарь скользит по стене. Контролёр повернул циферблат в вашу сторону. Ложитесь и не дышите.',5);}
+  attackCooldown=Math.max(0,attackCooldown-dt);
+  stateTimer=Math.max(0,stateTimer-dt);
+  const dx=player.x-conductor.position.x,dz=player.z-conductor.position.z;
+  let threat=Math.hypot(dx,dz);
+  if(act>=2&&!finale){
+   if(conductorState==='patrol'){
+    conductor.position.z=-4+Math.sin(elapsed*.22)*8;
+    conductor.position.x=Math.sin(elapsed*.31)*.24;
+    const detectionRange=crouched?4.2:7.5;
+    if(!hiding&&threat<detectionRange&&(moving||threat<4.2)){
+     conductorState='chase';stateTimer=4.5;lastSeenX=player.x;lastSeenZ=player.z;
+     story.say('ЩЕЛЧОК КОМПОСТЕРА. Контролёр резко поворачивается. Луч фонаря находит вас — БЕГИТЕ ИЛИ ПРЯЧЬТЕСЬ!',6);
+     audio.composterClick();
+    }
+   }else if(conductorState==='chase'){
+    if(!hiding){lastSeenX=player.x;lastSeenZ=player.z;stateTimer=4.5;}
+    const tx=hiding?lastSeenX:player.x,tz=hiding?lastSeenZ:player.z;
+    const vx=tx-conductor.position.x,vz=tz-conductor.position.z,len=Math.max(.001,Math.hypot(vx,vz));
+    const speed=hiding?1.25:2.65;
+    conductor.position.x=clamp(conductor.position.x+vx/len*speed*dt,-.38,.38);
+    conductor.position.z=clamp(conductor.position.z+vz/len*speed*dt,-17.4,17.4);
+    conductor.rotation.y=Math.atan2(vx,vz);
+    if(hiding&&threat>2.2){conductorState='search';stateTimer=3.8;}
+    else if(stateTimer<=0){conductorState='search';stateTimer=3.8;}
+   }else if(conductorState==='search'){
+    const angle=elapsed*1.8;
+    conductor.rotation.y+=Math.sin(angle)*dt*.7;
+    conductor.position.x+=Math.sin(angle*1.3)*dt*.12;
+    if(!hiding&&threat<5.5&&(moving||threat<3.5)){conductorState='chase';stateTimer=4.5;story.say('Он услышал вас. Шаги ускоряются.');}
+    else if(stateTimer<=0){conductorState='patrol';}
+   }
+   threat=Math.hypot(player.x-conductor.position.x,player.z-conductor.position.z);
+   if(conductorState==='chase'&&threat<1.18&&attackCooldown===0){
+    attackCooldown=5.5;conductorState='search';stateTimer=2.5;
+    story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе…',7);
+    audio.heartbeat();
+    hiding=false;crouched=false;player.height=1.62;player.x=0;player.z=Math.max(-16.8,lastSeenZ-4.5);
+   }
+   if(conductorState==='chase'&&threat<6&&alarmCooldown===0&&!hiding){
+    alarmCooldown=2.8;
+    if(!story.element.classList.contains('visible'))story.say('Фонарь приближается. Контролёр идёт прямо на вас!',3);
+   }
+  }
   if(act===4&&player.z>16.5)objective.textContent='НАЙДИТЕ КЛЮЧ ОТ ХВОСТОВОГО ТАМБУРА';
   const action=nearestAction();prompt.textContent=action?action.label:'';
   story.update(dt);

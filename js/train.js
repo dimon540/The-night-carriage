@@ -19,9 +19,9 @@ function metalTexture(){
 }
 export function buildTrain(scene){
  const mats={
-  wall:new THREE.MeshStandardMaterial({color:0x51483c,roughness:.95,map:woodTexture()}),
+  wall:new THREE.MeshStandardMaterial({color:0x51483c,roughness:.98,map:woodTexture()}),
   darkWood:new THREE.MeshStandardMaterial({color:0x38291f,roughness:.9,map:woodTexture()}),
-  floor:new THREE.MeshStandardMaterial({color:0x292622,roughness:1}),
+  floor:new THREE.MeshStandardMaterial({color:0x292622,roughness:1,map:metalTexture()}),
   ceiling:new THREE.MeshStandardMaterial({color:0x242321,roughness:1}),
   fabric:new THREE.MeshStandardMaterial({color:0x45534d,roughness:1,map:fabricTexture()}),
   brass:new THREE.MeshStandardMaterial({color:0x8a7047,metalness:.65,roughness:.45}),
@@ -92,25 +92,47 @@ export function buildTrain(scene){
  const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcbd5dc,size:.085,transparent:true,opacity:.78,sizeAttenuation:true}));scene.add(snow);
  const outside=new THREE.Mesh(new THREE.BoxGeometry(100,45,100),new THREE.MeshBasicMaterial({color:0x080f18,side:THREE.BackSide}));outside.position.y=8;scene.add(outside);
 
- // The Conductor: a tall, hunched silhouette with a brass clock-face and a weak lantern.
+ // The Conductor: an unnaturally tall railway inspector in a weather-beaten greatcoat.
  const conductor=new THREE.Group();
- const coat=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
- const coatEdge=new THREE.MeshStandardMaterial({color:0x292a29,roughness:1});
- const brassFace=new THREE.MeshStandardMaterial({color:0x9b8050,metalness:.65,roughness:.5});
- const voidMat=new THREE.MeshBasicMaterial({color:0x050505});
- const torso=new THREE.Mesh(new THREE.ConeGeometry(.48,1.65,6),coat);torso.position.y=1.15;torso.rotation.z=-.12;conductor.add(torso);
- const shoulders=new THREE.Mesh(new THREE.BoxGeometry(.95,.32,.48),coatEdge);shoulders.position.set(0,1.72,0);conductor.add(shoulders);
- for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,1.05,5),coat);arm.position.set(s*.52,1.15,.03);arm.rotation.z=s*.18;conductor.add(arm);const hand=new THREE.Mesh(new THREE.BoxGeometry(.17,.2,.17),voidMat);hand.position.set(s*.58,.58,.03);conductor.add(hand);}
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.14,.19,.35,5),coat);neck.position.set(0,2.02,.04);conductor.add(neck);
- const head=new THREE.Group();head.position.set(0,2.25,-.02);head.rotation.x=-.12;conductor.add(head);
- const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.12,12),brassFace);clockFace.rotation.x=Math.PI/2;head.add(clockFace);
- const grin=new THREE.Mesh(new THREE.BoxGeometry(.26,.025,.025),voidMat);grin.position.set(0,-.13,.08);head.add(grin);
- for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,5,4),voidMat);eye.position.set(s*.12,.035,.085);head.add(eye);}
- const hat=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,.12,6),coat);hat.position.y=.34;head.add(hat);
- const lantern=new THREE.Group();lantern.position.set(-.62,.78,.12);conductor.add(lantern);
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,4,8,Math.PI),brassFace);handle.rotation.z=Math.PI;lantern.add(handle);
- const lampCore=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffc66b}));lampCore.position.y=-.16;lantern.add(lampCore);
- const lampLight=new THREE.SpotLight(0xffc36b,5,13,Math.PI/7,.45,1.4);lampLight.position.set(-.62,1.15,.2);lampLight.target.position.set(-.4,.2,3);conductor.add(lampLight,lampLight.target);
+ const coatMap=coatTexture();
+ const coat=new THREE.MeshStandardMaterial({color:0x25272a,roughness:1,map:coatMap});
+ const coatDark=new THREE.MeshStandardMaterial({color:0x101214,roughness:1,map:coatMap});
+ const brassFace=new THREE.MeshStandardMaterial({color:0x9b8050,metalness:.72,roughness:.38});
+ const brassTrim=new THREE.MeshStandardMaterial({color:0x57452b,metalness:.72,roughness:.48});
+ const voidMat=new THREE.MeshBasicMaterial({color:0x020202});
+ const body=new THREE.Group();body.position.y=.04;conductor.add(body);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.27,.43,1.55,7,1),coat);torso.position.set(0,1.25,0);torso.rotation.z=-.17;body.add(torso);
+ const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.43,.62,1.05,7,1,true),coatDark);skirt.position.set(0,.48,0);skirt.rotation.z=-.12;body.add(skirt);
+ const lapel1=new THREE.Mesh(new THREE.BoxGeometry(.13,.82,.08),coatDark);lapel1.position.set(-.13,1.56,.235);lapel1.rotation.z=-.24;body.add(lapel1);
+ const lapel2=lapel1.clone();lapel2.position.x=.13;lapel2.rotation.z=.24;body.add(lapel2);
+ for(const s of [-1,1]){
+  const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.25,6,5),coat);shoulder.position.set(s*.4,1.77,0);body.add(shoulder);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.13,.19,.98,6),coat);sleeve.position.set(s*.48,1.22,.06);sleeve.rotation.z=s*.18;body.add(sleeve);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.135,.14,.13,6),brassTrim);cuff.position.set(s*.53,.76,.06);body.add(cuff);
+  const hand=new THREE.Mesh(new THREE.BoxGeometry(.14,.24,.14),coatDark);hand.position.set(s*.54,.59,.06);body.add(hand);
+  for(let k=0;k<3;k++){const button=new THREE.Mesh(new THREE.SphereGeometry(.025,5,4),brassTrim);button.position.set(s*.04,1.55-k*.22,.27);body.add(button);}
+ }
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.32,6),coatDark);neck.position.set(0,2.02,.02);body.add(neck);
+ const head=new THREE.Group();head.position.set(0,2.2,.02);head.rotation.x=-.2;head.rotation.z=-.16;body.add(head);
+ const headShape=new THREE.Mesh(new THREE.SphereGeometry(.27,7,6),coatDark);headShape.scale.set(.82,1.05,.8);headShape.position.y=.05;head.add(headShape);
+ const clockRim=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.1,16),brassTrim);clockRim.rotation.x=Math.PI/2;clockRim.position.z=.19;head.add(clockRim);
+ const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(.285,.285,.105,16),brassFace);clockFace.rotation.x=Math.PI/2;clockFace.position.z=.245;head.add(clockFace);
+ const clockInner=new THREE.Mesh(new THREE.CircleGeometry(.245,16),new THREE.MeshBasicMaterial({color:0x4c3e2b}));clockInner.position.z=.303;head.add(clockInner);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;const mark=new THREE.Mesh(new THREE.BoxGeometry(.018,.055,.012),brassTrim);mark.position.set(Math.sin(a)*.205,Math.cos(a)*.205,.316);mark.rotation.z=-a;head.add(mark);}
+ const grin=new THREE.Mesh(new THREE.BoxGeometry(.23,.022,.018),voidMat);grin.position.set(0,-.13,.324);head.add(grin);
+ for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),voidMat);eye.position.set(s*.12,.035,.325);head.add(eye);}
+ const hat=new THREE.Group();hat.position.y=.34;head.add(hat);
+ const crown=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.2,7),coatDark);crown.position.y=.08;hat.add(crown);
+ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.045,8),coat);hat.add(brim);
+ const band=new THREE.Mesh(new THREE.CylinderGeometry(.253,.253,.045,8),brassTrim);band.position.y=.02;hat.add(band);
+ // Long coat tails and a crooked collar create a hunched silhouette.
+ const collar=new THREE.Mesh(new THREE.BoxGeometry(.62,.22,.4),coatDark);collar.position.set(0,1.9,.02);collar.rotation.z=-.16;body.add(collar);
+ const lantern=new THREE.Group();lantern.position.set(-.67,.78,.15);body.add(lantern);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.12,.022,5,10,Math.PI),brassFace);handle.rotation.z=Math.PI;lantern.add(handle);
+ const cage=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.25,6,1,true),brassTrim);cage.position.y=-.15;lantern.add(cage);
+ const lampCore=new THREE.Mesh(new THREE.SphereGeometry(.105,7,6),new THREE.MeshBasicMaterial({color:0xffc36b}));lampCore.position.y=-.16;lantern.add(lampCore);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.035,6),brassFace);cap.position.y=-.29;lantern.add(cap);
+ const lampLight=new THREE.SpotLight(0xffc36b,5.5,15,Math.PI/6,.42,1.2);lampLight.position.set(-.67,1.15,.2);lampLight.target.position.set(-.35,.15,3);body.add(lampLight,lampLight.target);
  conductor.position.set(0,0,1);conductor.rotation.y=Math.PI;scene.add(conductor);
  // Readable story props are canvas-painted, never loaded from image files.
  const noteTex=canvasTexture((c,w,h)=>{c.fillStyle='#c6b58f';c.fillRect(0,0,w,h);c.fillStyle='#473c2d';c.font='bold 17px monospace';c.fillText('НЕ ВЫХОДИ',18,42);c.fillText('В КОРИДОР',18,65);c.font='12px monospace';c.fillText('когда услышишь',18,102);c.fillText('щелчок компостера.',18,122);c.fillText('Ложись и не дыши.',18,162);for(let i=0;i<18;i++)c.fillRect(18,185+i*2,120+Math.random()*70,1)});
