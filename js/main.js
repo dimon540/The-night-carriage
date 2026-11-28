@@ -328,6 +328,7 @@ function animate(now){
    if(conductorState==='chase'&&respawnGrace<=0&&threat<1.52&&attackCooldown===0){
     attackCooldown=9;conductorState='patrol';stateTimer=0;
     story.say('ХОЛОДНАЯ РУКА СХВАТЫВАЕТ ВАС ЗА ГОРЛО. Циферблат щёлкает прямо перед глазами. Вы приходите в себя на полу купе. На этот раз он отступил в темноту…',8);
+    if(!scareOneDone){triggerScare('ВАШЕ ВРЕМЯ ИСТЕКЛО');scareOneDone=true;}
     audio.heartbeat();
     hiding=false;gameRoot.classList.remove('hiding');crouched=false;player.height=1.62;player.x=0;player.z=-15.8;
     conductor.position.set(0,0,-4);conductor.rotation.y=Math.PI;
